@@ -1,0 +1,141 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NAVIgation</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1e2329">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:16px system-ui,sans-serif;background:#1e2329;color:#fff}
+#mapa{position:fixed;inset:0}
+.caja{position:fixed;z-index:1000;background:#1e2329;padding:10px}
+#login,#admin{inset:0;overflow:auto;z-index:2000;padding:24px}
+#top{top:0;left:0;right:0;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#bot{bottom:0;left:0;right:0;text-align:center;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+input,select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #667;margin:3px 0}
+#login input{width:100%}button{background:#ffc400;color:#1e2329;border:0;font-weight:700}
+#ptt{width:104px;height:104px;border-radius:50%;border:6px solid #fff;touch-action:none;user-select:none}
+#ptt.on{background:#e5372b;color:#fff}[hidden]{display:none!important}
+.fila{border-bottom:1px solid #445;padding:10px 0}
+</style></head><body>
+<div id="mapa"></div>
+<div id="login" class="caja"><h1>NAVIgation</h1>
+<input id="email" type="email" placeholder="Correo"><input id="clave" type="password" placeholder="Contraseña (mínimo 6)">
+<button id="entrar">Entrar</button><p>¿Conductor nuevo? Llena también esto:</p>
+<input id="nombre" placeholder="Nombre"><input id="telefono" type="tel" placeholder="Teléfono"><input id="placas" placeholder="Placas"><input id="taxi" placeholder="Número de taxi">
+<button id="registrar">Registrarme</button><p id="aviso" role="status"></p><button id="salir0" hidden>Salir</button></div>
+<div id="top" class="caja" hidden>
+<label><input type="checkbox" id="visible"> Verme en mapa</label>
+<label><input type="checkbox" id="libre" checked> Disponible</label>
+<button id="verAdmin" hidden>Taxistas</button><button id="salir">Salir</button>
+<input id="destino" placeholder="Destino" style="flex:1;min-width:120px"><button id="ruta">Ruta</button><button id="gmaps">Google Maps</button></div>
+<div id="bot" class="caja" hidden><select id="canal"></select><br><button id="ptt">Mantén para hablar</button><div id="estado" role="status"></div></div>
+<div id="admin" class="caja" hidden><button id="cerrar">Volver al mapa</button><div id="lista"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-auth-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// PEGA AQUÍ la configuración de tu proyecto Firebase
+const CONFIG={apiKey:"AIzaSyCja3ef7Wjy7qtYlWeroQeT9KyCjz0Q8J8",authDomain:"navigation-9a5c8.firebaseapp.com",projectId:"navigation-9a5c8",storageBucket:"navigation-9a5c8.firebasestorage.app",messagingSenderId:"199012916137",appId:"1:199012916137:web:8090feecd06f4868f582b8"};
+const $=id=>document.getElementById(id);
+if(!CONFIG.apiKey){$('aviso').textContent='Falta pegar la configuración de Firebase (ver LEEME).';throw 0}
+firebase.initializeApp(CONFIG);
+const auth=firebase.auth(),db=firebase.firestore(),ahora=()=>firebase.firestore.FieldValue.serverTimestamp();
+const mapa=L.map('mapa',{zoomControl:false}).setView([23.6,-102.5],5);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(mapa);
+let yo,pos,gente={},ubic={},marcas={},subs=[],timer,gps,linea,admin=false,entro=false;
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fallo=e=>{$('aviso').textContent=$('estado').textContent='Error: '+e.message};
+const enLinea=g=>g.visto&&Date.now()-g.visto.toMillis()<150000;
+
+$('entrar').onclick=()=>auth.signInWithEmailAndPassword($('email').value,$('clave').value).catch(fallo);
+$('registrar').onclick=async()=>{
+ const d={};for(const k of['nombre','telefono','placas','taxi','email']){d[k]=$(k).value.trim();if(!d[k])return $('aviso').textContent='Llena todos los campos.'}
+ try{const c=await auth.createUserWithEmailAndPassword(d.email,$('clave').value);
+ await db.doc('users/'+c.user.uid).set({...d,aprobado:false})}catch(e){fallo(e)}};
+$('salir').onclick=$('salir0').onclick=async()=>{if(yo&&entro){await db.doc('ubicaciones/'+yo).delete().catch(()=>{});await db.doc('publico/'+yo).update({visto:null}).catch(()=>{})}await auth.signOut();location.reload()};
+
+auth.onAuthStateChanged(async u=>{
+ if(!u)return;yo=u.uid;$('salir0').hidden=false;
+ admin=(await db.doc('admins/'+yo).get()).exists;
+ db.doc('users/'+yo).onSnapshot(s=>{const d=s.data();
+  if(admin||d&&d.aprobado){if(!entro)iniciar(d||{nombre:'Administrador',taxi:'Base'})}
+  else if(entro)location.reload();
+  else $('aviso').textContent='Registro enviado. Espera la autorización del administrador.'},fallo)});
+
+async function iniciar(d){
+ entro=true;$('login').hidden=true;$('top').hidden=$('bot').hidden=false;$('verAdmin').hidden=!admin;
+ const yoPub=db.doc('publico/'+yo);
+ const latir=()=>yoPub.set({nombre:d.nombre,taxi:d.taxi,libre:$('libre').checked,visto:ahora()}).catch(fallo);
+ await latir();timer=setInterval(()=>{latir();pintar()},60000);$('libre').onchange=latir;
+ subs.push(db.collection('publico').onSnapshot(s=>{gente={};s.forEach(x=>gente[x.id]=x.data({serverTimestamps:'estimate'}));pintar()},fallo));
+ subs.push(db.collection('ubicaciones').onSnapshot(s=>{ubic={};s.forEach(x=>ubic[x.id]=x.data());pintar()},fallo));
+ $('visible').checked=localStorage.visible==='1';
+ $('visible').onchange=()=>{localStorage.visible=$('visible').checked?'1':'0';publicar()};
+ gps=navigator.geolocation.watchPosition(p=>{const primera=!pos;pos={lat:p.coords.latitude,lng:p.coords.longitude};
+  if(primera)mapa.setView(pos,14);publicar();pintar()},fallo,{enableHighAccuracy:true});
+ escuchar('todos');escuchar(yo);
+ if(admin)verRegistros();
+}
+let ultimo=0;
+function publicar(){const v=$('visible').checked,r=db.doc('ubicaciones/'+yo);
+ if(!v){r.delete().catch(fallo);ultimo=0;return}
+ if(pos&&Date.now()-ultimo>30000){ultimo=Date.now();r.set(pos).catch(fallo)}}
+
+function pintar(){
+ const ids=Object.keys(gente).filter(i=>i!==yo&&enLinea(gente[i])),sel=$('canal').value;
+ $('canal').innerHTML='<option value="todos">Toda la flotilla</option>'+ids.map(i=>`<option value="${i}">Taxi ${esc(gente[i].taxi)} - ${esc(gente[i].nombre)} (${gente[i].libre?'libre':'ocupado'})</option>`).join('');
+ if(ids.includes(sel))$('canal').value=sel;else if(sel&&sel!=='todos')$('estado').textContent='Se desconectó. Canal: toda la flotilla.';
+ for(const i in marcas){marcas[i].remove();delete marcas[i]}
+ const puntos={...ubic};if(pos)puntos[yo]=pos;
+ for(const i in puntos){if(i!==yo&&!ids.includes(i))continue;
+  const g=gente[i]||{},color=i===yo?'#1769e0':g.libre?'#1a9b50':'#e5372b';
+  marcas[i]=L.circleMarker(puntos[i],{radius:11,color:'#fff',fillColor:color,fillOpacity:1}).addTo(mapa)
+   .bindTooltip(i===yo?'Yo':'Taxi '+esc(g.taxi),{permanent:true,direction:'top'})
+   .on('click',()=>{if(i!==yo)$('canal').value=i})}
+}
+
+// Radio
+const cola=[],audio=new Audio();let sonando=false;
+function tocar(){if(sonando||!cola.length)return;sonando=true;const m=cola.shift();
+ $('estado').textContent='Habla: '+m.nombre;audio.src=m.audio;
+ audio.play().catch(()=>{sonando=false;cola.unshift(m);$('estado').textContent='Toca el botón de hablar para activar el audio.'})}
+audio.onended=audio.onerror=()=>{sonando=false;$('estado').textContent='';tocar()};
+function escuchar(c){let primero=true;
+ subs.push(db.collection(`canales/${c}/voz`).orderBy('t','desc').limit(5).onSnapshot(s=>{
+  if(!primero)s.docChanges().reverse().forEach(x=>{const m=x.doc.data();if(x.type==='added'&&m.de!==yo){cola.push(m);tocar()}});
+  primero=false;tocar()},fallo))}
+let rec,presionado=false;
+$('ptt').onpointerdown=async e=>{e.preventDefault();$('ptt').setPointerCapture(e.pointerId);presionado=true;tocar();
+ const canal=$('canal').value;
+ try{const s=await navigator.mediaDevices.getUserMedia({audio:true});
+  if(!presionado)return s.getTracks().forEach(t=>t.stop());
+  const partes=[],r=rec=new MediaRecorder(s,{audioBitsPerSecond:24000});
+  r.ondataavailable=x=>partes.push(x.data);
+  r.onstop=()=>{s.getTracks().forEach(t=>t.stop());$('ptt').className='';
+   const f=new FileReader();f.onload=()=>db.collection(`canales/${canal}/voz`).add({de:yo,nombre:'Taxi '+gente[yo].taxi,audio:f.result,t:ahora()}).then(()=>$('estado').textContent='Enviado').catch(fallo);
+   f.readAsDataURL(new Blob(partes,{type:r.mimeType}))};
+  r.start();$('ptt').className='on';$('estado').textContent='Hablando (máximo 30 s)';
+  setTimeout(()=>{if(r.state==='recording')r.stop()},30000)}catch(x){fallo(x)}};
+$('ptt').onpointerup=$('ptt').onpointercancel=()=>{presionado=false;if(rec&&rec.state==='recording')rec.stop()};
+
+// Rutas
+$('gmaps').onclick=()=>{const q=$('destino').value.trim();if(q)window.open('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(q))};
+$('ruta').onclick=async()=>{const q=$('destino').value.trim();
+ if(!q||!pos)return $('estado').textContent='Escribe un destino y activa tu GPS.';
+ try{const [p]=await(await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q))).json();
+  if(!p)return $('estado').textContent='No encontré ese destino. Agrega la ciudad.';
+  const j=await(await fetch(`https://router.project-osrm.org/route/v1/driving/${pos.lng},${pos.lat};${p.lon},${p.lat}?overview=full&geometries=geojson`)).json(),r=j.routes[0];
+  if(linea)linea.remove();linea=L.geoJSON(r.geometry,{style:{weight:6,color:'#1769e0'}}).addTo(mapa);mapa.fitBounds(linea.getBounds(),{padding:[50,120]});
+  $('estado').textContent=(r.distance/1000).toFixed(1)+' km, '+Math.round(r.duration/60)+' min'}catch(x){fallo(x)}};
+
+// Administrador
+function verRegistros(){let s;
+ const dibujar=()=>{if(!s)return;$('lista').innerHTML='';
+  s.forEach(x=>{const d=x.data(),e=document.createElement('div'),g=gente[x.id];e.className='fila';
+   e.innerHTML=`<b>Taxi ${esc(d.taxi)} - ${esc(d.nombre)}</b><br>Placas ${esc(d.placas)}<br>${esc(d.telefono)}<br>${esc(d.email)}<br>${g&&enLinea(g)?(g.libre?'En línea, disponible':'En línea, ocupado'):'Desconectado'}<br><button>${d.aprobado?'Bloquear':'Autorizar'}</button>`;
+   e.querySelector('button').onclick=async()=>{await x.ref.update({aprobado:!d.aprobado}).catch(fallo);
+    if(d.aprobado){db.doc('publico/'+x.id).delete();db.doc('ubicaciones/'+x.id).delete()}};
+   $('lista').append(e)})};
+ subs.push(db.collection('users').onSnapshot(x=>{s=x;dibujar()},fallo));
+ $('verAdmin').onclick=()=>{$('admin').hidden=false;dibujar()};$('cerrar').onclick=()=>$('admin').hidden=true;
+}
+</script></body></html>
