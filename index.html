@@ -92,7 +92,7 @@ button.tocado{animation:tocado .6s}
 <input id="nombre" placeholder="Nombre"><input id="telefono" type="tel" placeholder="Teléfono"><input id="placas" placeholder="Placas"><input id="taxi" placeholder="Número de taxi">
 <button id="registrar">Registrarme</button><p id="aviso" role="status"></p><button id="salir0" hidden>Salir</button></div>
 <div id="top" class="caja" hidden>
-<div id="cab"><img src="icon.png" alt=""><b>NAVIgation</b><small>v28</small><button id="avatar" aria-label="Mi cuenta">👤</button>
+<div id="cab"><img src="icon.png" alt=""><b>NAVIgation</b><small>v29</small><button id="avatar" aria-label="Mi cuenta">👤</button>
 <div id="drop" hidden><button id="verMenu">Ver perfil</button><button id="salir">Cerrar sesión</button></div></div>
 <label><input type="checkbox" id="visible"> Visible a compañeros</label>
 <label><input type="checkbox" id="libre" checked> Disponible</label>
@@ -443,10 +443,17 @@ function verCancelaciones(){let primera=true,pas=[],castigos={};
    if(activo)boton('Reactivar',()=>ref.delete());
    else for(const[t,dias]of[['Suspender 1 día',1],['Suspender 7 días',7]])boton(t,()=>ref.set({nombre:o.c.nombre||'',email:o.c.email||'',telefono:o.c.telefono||'',hasta:firebase.firestore.Timestamp.fromMillis(Date.now()+dias*86400000)}));
    caja.append(e)}};
+ // Aviso al llegar a 3 cancelaciones (y con cada una después), aunque haya pasado con la app cerrada
+ function avisarClientes(){const g={};for(const c of pas){(g[c.uid]=g[c.uid]||{c,n:0}).n++}
+  const nuevos=Object.entries(g).filter(([u,o])=>o.n>=3&&o.n>Number(localStorage['visto_'+u]||0));if(!nuevos.length)return;
+  const a=document.createElement('div'),b=document.createElement('button');a.id='anulado';a.setAttribute('role','alert');a.style.whiteSpace='pre-line';
+  a.textContent=nuevos.map(([u,o])=>'⚠️ '+o.c.nombre+' ha cancelado '+o.n+' veces').join('\n')+'\nRevísalo en Operadores.';
+  b.textContent='Entendido';b.onclick=()=>{for(const[u,o]of nuevos)localStorage['visto_'+u]=o.n;a.remove()};a.append(b);
+  document.getElementById('anulado')?.remove();document.body.append(a);navigator.vibrate&&navigator.vibrate([400,200,400])}
  subs.push(db.collection('suspendidos').onSnapshot(s=>{castigos={};s.forEach(x=>castigos[x.id]=x.data());pintarClientes()},fallo));
  const texto=c=>`Unidad ${c.taxi} (${c.nombre})`,fecha=c=>c.t?c.t.toDate().toLocaleString('es-MX',{dateStyle:'short',timeStyle:'short'}):'';
  subs.push(db.collection('cancelaciones').orderBy('t','desc').limit(200).onSnapshot(s=>{const datos=s.docs.map(x=>x.data({serverTimestamps:'estimate'})),todas=datos.filter(c=>c.tipo!=='pasajero');
-  pas=datos.filter(c=>c.tipo==='pasajero');pintarClientes();
+  pas=datos.filter(c=>c.tipo==='pasajero');pintarClientes();avisarClientes();
   if(!primera)for(const x of s.docChanges()){const c=x.doc.data();if(x.type!=='added'||c.uid===yo||c.tipo==='pasajero')continue;
    const a=document.createElement('div'),b=document.createElement('button');a.id='anulado';a.setAttribute('role','alert');
    a.textContent='❌ Servicio cancelado por '+texto(c);b.textContent='Entendido';b.onclick=()=>a.remove();a.append(b);

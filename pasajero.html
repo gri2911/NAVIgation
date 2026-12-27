@@ -21,6 +21,7 @@ button.tocado{animation:tocado .6s}
 #fotoGrande{display:block;width:120px;height:120px;border-radius:50%;border:3px solid #f2b83b;object-fit:cover;margin-bottom:8px}
 #llego{background:#22a565;color:#fff;border-radius:16px;padding:18px;font-size:1.5rem;font-weight:700;text-align:center;animation:pulso 1s ease-in-out 5}
 @keyframes pulso{50%{transform:scale(1.04);box-shadow:0 0 0 8px #22a56566}}
+#eta{font-size:1.3rem;font-weight:700;color:#f2b83b}#eta:empty{display:none}
 </style></head><body>
 <h1>NAVIgation</h1>
 <div id="acceso">
@@ -37,7 +38,7 @@ button.tocado{animation:tocado .6s}
 <div class="campo"><input id="origen" placeholder="¿Dónde estás?"><button id="mapaOrigen" class="gris">🗺️ Elegir en mapa</button></div>
 <div class="campo"><input id="destino" placeholder="¿A dónde vas?"><button id="mapaDestino" class="gris">🗺️ Elegir en mapa</button></div>
 <button id="solicitar">Solicitar taxi</button></div>
-<div id="estado" hidden><div id="llego" role="alert" hidden></div><h2 id="titulo"></h2><div id="taxi"></div><p id="detalle"></p><button id="cancelar" class="gris">Cancelar</button></div>
+<div id="estado" hidden><div id="llego" role="alert" hidden></div><h2 id="titulo"></h2><div id="taxi"></div><p id="detalle"></p><p id="eta" role="status"></p><button id="cancelar" class="gris">Cancelar</button></div>
 <p id="aviso" role="status"></p><button id="cuenta" aria-label="Mi cuenta" hidden>👤</button>
 <div id="menu" hidden><h2>Mi cuenta</h2><div id="datos" hidden><img id="fotoGrande" alt="Mi foto" hidden><label>Foto de perfil<input id="foto" type="file" accept="image/*"></label><p id="micorreo"></p><label>Nombre<input id="edNombre"></label><label>Teléfono<input id="edTelefono" type="tel"></label>
 <label>Colonia<input id="edColonia"></label><label>Dirección de casa<input id="edCasa"></label><label>Teléfono de emergencia<input id="edEmergencia" type="tel"></label>
@@ -113,7 +114,18 @@ function avisar(d){const t=d&&d.estado==='aceptada'&&{llegando:'📍 Ya voy lleg
  $('llego').hidden=!t;if(!t)return;$('llego').textContent=t;if(avisado===d.viaje+d.aviso)return;avisado=d.viaje+d.aviso;
  try{navigator.vibrate&&navigator.vibrate([500,200,500,200,500]);audio=audio||new AudioContext();
   for(const s of[0,.4,.8]){const o=audio.createOscillator();o.frequency.value=880;o.connect(audio.destination);o.start(audio.currentTime+s);o.stop(audio.currentTime+s+.25)}}catch(x){}}
-function mostrar(d){clearTimeout(reloj);avisar(d);
+// Tiempo estimado: se consulta dónde va la unidad cada 30 segundos
+let relojEta,claveEta='';
+function estimar(d){const activo=d&&d.estado==='aceptada'&&d.aviso!=='afuera',clave=activo?d.taxi+d.viaje:'';
+ if(clave===claveEta)return;claveEta=clave;clearInterval(relojEta);$('eta').textContent='';if(!activo)return;
+ const calcular=async()=>{try{const t=(await db.doc('rastreo/'+d.taxi).get()).data();if(!t||clave!==claveEta)return;
+   let metros,segundos;
+   try{const r=(await(await fetch(`https://router.project-osrm.org/route/v1/driving/${t.lng},${t.lat};${d.origen.lng},${d.origen.lat}?overview=false`)).json()).routes[0];metros=r.distance;segundos=r.duration}
+   catch(x){metros=L.latLng(t.lat,t.lng).distanceTo(d.origen)*1.4;segundos=metros/(25/3.6)}
+   if(clave!==claveEta)return;const min=Math.max(1,Math.round(segundos/60));
+   $('eta').textContent=`⏱️ Llega en ${min} min aprox. (${metros<1000?Math.round(metros)+' m':(metros/1000).toFixed(1)+' km'})`}catch(x){$('eta').textContent=''}};
+ calcular();relojEta=setInterval(calcular,30000)}
+function mostrar(d){clearTimeout(reloj);avisar(d);estimar(d);
  if(!d||d.estado==='terminada'||d.estado==='cancelada'){vista('pedir');if(d&&d.estado==='cancelada')decir('El servicio se canceló.');prepararMapa();return}
  decir('');vista('estado');
  if(d.estado==='buscando'){$('titulo').textContent='Buscando el taxi más cercano...';$('taxi').textContent='';$('detalle').textContent='Deja esta página abierta.';
