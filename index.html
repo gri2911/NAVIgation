@@ -64,6 +64,9 @@ input[type=range]{accent-color:var(--oro);padding:0;vertical-align:middle}
 #mas,#menos{font-size:1.5rem;padding:0}
 #mapa.girado{right:auto;bottom:auto;transition:transform .5s linear}
 .et{display:inline-block;transform:rotate(var(--giro,0deg))}
+#sols{position:fixed;z-index:1200;left:10px;right:10px;top:var(--arriba,180px);max-height:42vh;overflow:auto}
+.sol{background:var(--panel);border:2px solid var(--oro);border-radius:16px;padding:12px;margin-bottom:8px;box-shadow:0 10px 24px #000a}
+.sol button{margin:8px 6px 0 0;padding:10px 12px}.sol a{color:var(--oro);font-weight:700}
 #controles{opacity:.55}#controles:active{opacity:1}
 .yoNav{font-size:0}.yoNav svg{display:block;filter:drop-shadow(0 2px 4px #0008)}
 </style>
@@ -75,12 +78,13 @@ input[type=range]{accent-color:var(--oro);padding:0;vertical-align:middle}
 <input id="nombre" placeholder="Nombre"><input id="telefono" type="tel" placeholder="Teléfono"><input id="placas" placeholder="Placas"><input id="taxi" placeholder="Número de taxi">
 <button id="registrar">Registrarme</button><p id="aviso" role="status"></p><button id="salir0" hidden>Salir</button></div>
 <div id="top" class="caja" hidden>
-<div id="cab"><img src="icon.png" alt=""><b>NAVIgation</b><small>v11</small><button id="avatar" aria-label="Mi cuenta">👤</button>
+<div id="cab"><img src="icon.png" alt=""><b>NAVIgation</b><small>v13</small><button id="avatar" aria-label="Mi cuenta">👤</button>
 <div id="drop" hidden><button id="verMenu">Ver perfil</button><button id="salir">Cerrar sesión</button></div></div>
 <label><input type="checkbox" id="visible"> Visible a compañeros</label>
 <label><input type="checkbox" id="libre" checked> Disponible</label>
 <button id="verAdmin" hidden>Taxistas</button>
 <input id="destino" placeholder="Destino o elige compañero" style="flex:1;min-width:120px"><button id="ruta">Ir</button></div>
+<div id="sols"></div>
 <div id="elige" class="caja" hidden><b id="hacia"></b><button id="enApp">Navegar en la app</button><button id="gmaps">Abrir en Google Maps</button><button id="cancelar">Cancelar</button></div>
 <div id="nav" class="caja" hidden><div id="flecha">⬆️</div><div id="paso"><b id="dist"></b><span id="instr"></span></div>
 <div><div id="resto"></div><small style="opacity:.6;font-size:.65rem">© OpenStreetMap</small></div><button id="terminar">Terminar</button></div>
@@ -118,27 +122,30 @@ $('registrar').onclick=async()=>{
  const d={};for(const k of['nombre','telefono','placas','taxi','email']){d[k]=$(k).value.trim();if(!d[k])return $('aviso').textContent='Llena todos los campos.'}
  try{const c=await auth.createUserWithEmailAndPassword(d.email,$('clave').value);
  await db.doc('users/'+c.user.uid).set({...d,aprobado:false})}catch(e){fallo(e)}};
-$('salir').onclick=$('salir0').onclick=async()=>{if(yo&&entro){await db.doc('ubicaciones/'+yo).delete().catch(()=>{});await db.doc('rastreo/'+yo).delete().catch(()=>{});await db.doc('publico/'+yo).update({visto:null}).catch(()=>{})}await auth.signOut();location.reload()};
+$('salir').onclick=$('salir0').onclick=async()=>{if(window.NaviApp)NaviApp.salir();if(yo&&entro){await db.doc('ubicaciones/'+yo).delete().catch(()=>{});await db.doc('rastreo/'+yo).delete().catch(()=>{});await db.doc('publico/'+yo).update({visto:null}).catch(()=>{})}await auth.signOut();location.reload()};
+
+// Puente con la app Android (no existe en el navegador)
+function nativo(){const N=window.NaviApp;if(N&&entro&&auth.currentUser)N.sesion(yo,auth.currentUser.refreshToken,CONFIG.projectId,CONFIG.apiKey,String(miDoc.nombre),String(miDoc.taxi),$('libre').checked,$('visible').checked)}
 
 auth.onAuthStateChanged(async u=>{
- if(!u)return;yo=u.uid;$('salir0').hidden=false;
+ if(!u){if(window.NaviApp)NaviApp.salir();return}yo=u.uid;$('salir0').hidden=false;
  admin=(await db.doc('admins/'+yo).get()).exists;
  db.doc('users/'+yo).onSnapshot(s=>{const d=s.data();
   if(admin||d&&d.aprobado){if(!entro)iniciar(miDoc=d||{nombre:'Administrador',taxi:'Base'});else if(d){Object.assign(miDoc,d);if(refrescar)refrescar()}}
-  else if(entro)location.reload();
+  else if(entro){if(window.NaviApp)NaviApp.salir();location.reload()}
   else $('aviso').textContent='Registro enviado. Espera la autorización del administrador.'},fallo)});
 
 async function iniciar(d){
  entro=true;$('login').hidden=true;$('top').hidden=$('bot').hidden=$('controles').hidden=false;$('verAdmin').hidden=!admin;
  const yoPub=db.doc('publico/'+yo);
  miFoto=localStorage['foto_'+yo]||(await yoPub.get().then(x=>x.data()&&x.data().foto).catch(()=>''))||'';
- const latir=()=>yoPub.set({foto:miFoto,nombre:d.nombre,taxi:d.taxi,libre:$('libre').checked,visto:ahora()}).catch(fallo);
+ const latir=()=>(nativo(),yoPub.set({foto:miFoto,nombre:d.nombre,taxi:d.taxi,libre:$('libre').checked,visto:ahora()}).catch(fallo));
+ $('visible').checked=localStorage.visible==='1';
  await latir();timer=setInterval(()=>{latir();pintar()},60000);$('libre').onchange=latir;
  subs.push(db.collection('publico').onSnapshot(s=>{gente={};s.forEach(x=>gente[x.id]=x.data({serverTimestamps:'estimate'}));pintar()},fallo));
  subs.push(db.collection('ubicaciones').onSnapshot(s=>{ubic={};s.forEach(x=>ubic[x.id]=x.data());pintar()},fallo));
  if(admin)subs.push(db.collection('rastreo').onSnapshot(s=>{base={};s.forEach(x=>base[x.id]=x.data());pintar()},fallo));
- $('visible').checked=localStorage.visible==='1';
- $('visible').onchange=()=>{localStorage.visible=$('visible').checked?'1':'0';publicar(true)};
+ $('visible').onchange=()=>{localStorage.visible=$('visible').checked?'1':'0';publicar(true);nativo()};
  gps=navigator.geolocation.watchPosition(p=>{const primera=!pos,antes=pos;pos={lat:p.coords.latitude,lng:p.coords.longitude};
   const h=p.coords.heading;
   if(h!=null&&!isNaN(h)&&p.coords.speed>1)rumbo=h;else if(antes&&mapa.distance(antes,pos)>8)rumbo=calcRumbo(antes,pos);
@@ -146,6 +153,7 @@ async function iniciar(d){
  escuchar('todos');escuchar(yo);
  if(admin)verRegistros();
  menu(d,latir);
+ servicios(latir);
  verFoto();
  $('avatar').onclick=e=>{e.stopPropagation();$('drop').hidden=!$('drop').hidden};
  document.addEventListener('click',()=>$('drop').hidden=true);
@@ -216,7 +224,7 @@ function menu(d,latir){
  $('silencio').onchange=e=>{audio.muted=e.target.checked;localStorage.silencio=audio.muted?'1':'0'};
  $('volumen').oninput=e=>{audio.volume=localStorage.volumen=e.target.value};
  $('centrar').onclick=()=>{if(pos){mapa.setView(pos,15);$('menu').hidden=true}};
- let candado;const despierta=async()=>{try{if($('pantalla').checked)candado=await navigator.wakeLock.request('screen');else if(candado)await candado.release()}catch(x){fallo(x)}};
+ let candado;const despierta=async()=>{if(window.NaviApp)return NaviApp.pantalla($('pantalla').checked);try{if($('pantalla').checked)candado=await navigator.wakeLock.request('screen');else if(candado)await candado.release()}catch(x){fallo(x)}};
  $('pantalla').onchange=despierta;
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if($('pantalla').checked)despierta();if(viaje)noDormir(true)}});
 }
@@ -322,7 +330,7 @@ function avanzar(){if(!viaje||!pos)return;
  const seg=viaje.segundos*falta/(total||1),llega=new Date(Date.now()+seg*1000).toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'});
  $('resto').textContent=`${Math.max(1,Math.round(seg/60))} min · ${metros(falta*escala)} · llegas ${llega}`}
 
-async function noDormir(si){try{if(si){if(navigator.wakeLock)candadoNav=await navigator.wakeLock.request('screen')}else if(candadoNav){await candadoNav.release();candadoNav=null}}catch(x){}}
+async function noDormir(si){if(window.NaviApp)return NaviApp.pantalla(si||$('pantalla').checked);try{if(si){if(navigator.wakeLock)candadoNav=await navigator.wakeLock.request('screen')}else if(candadoNav){await candadoNav.release();candadoNav=null}}catch(x){}}
 function calcRumbo(a,b){const r=Math.PI/180,y=Math.sin((b.lng-a.lng)*r)*Math.cos(b.lat*r),x=Math.cos(a.lat*r)*Math.sin(b.lat*r)-Math.sin(a.lat*r)*Math.cos(b.lat*r)*Math.cos((b.lng-a.lng)*r);return(Math.atan2(y,x)/r+360)%360}
 function terminar(){vista(false);viaje=null;siguiendo=false;noDormir(false);if(linea)linea.remove();if(flechaYo)flechaYo.remove();linea=flechaYo=null;
  $('nav').hidden=true;$('top').hidden=false;$('estado').textContent='';pintar()}
@@ -333,6 +341,47 @@ new ResizeObserver(()=>$('controles').style.setProperty('--alto',$('bot').offset
 $('miPos').onclick=()=>{if(!pos)return $('estado').textContent='Activa tu GPS.';if(viaje){siguiendo=true;vista(true);mapa.setView(pos,17)}else mapa.setView(pos,16)};
 $('mas').onclick=()=>mapa.zoomIn();$('menos').onclick=()=>mapa.zoomOut();
 mapa.on('dragstart',()=>siguiendo=false);
+
+// Servicios de pasajeros: primero el taxi más cercano; cada 20 s se suma el siguiente
+const ESPERA=20000,JUNTAR=4000;
+function servicios(latir){
+ let abiertas={},mias={};const vistas=new Set(),ocultas=new Set(),apuntado={};let firma='';
+ const ref=i=>db.doc('solicitudes/'+i),edad=d=>d.t?Date.now()-d.t.toMillis():0;
+ const leer=(s,donde)=>s.forEach(x=>donde[x.id]=x.data({serverTimestamps:'estimate'}));
+ subs.push(db.collection('solicitudes').where('estado','==','buscando').onSnapshot(s=>{abiertas={};leer(s,abiertas);revisar()},fallo));
+ subs.push(db.collection('solicitudes').where('taxi','==',yo).onSnapshot(s=>{mias={};leer(s,mias);revisar()},fallo));
+ setInterval(revisar,2000);
+ function revisar(){
+  const lista=[];
+  for(const i in mias)if(mias[i].estado==='aceptada')lista.push([i,mias[i],true]);
+  if(!lista.length&&$('libre').checked&&pos)for(const i in abiertas){const d=abiertas[i],clave=i+d.viaje,c=d.candidatos||{};
+   if(edad(d)>600000)continue;
+   if(c[yo]===undefined){if(!apuntado[clave]){apuntado[clave]=true;
+     ref(i).update(new firebase.firestore.FieldPath('candidatos',yo),Math.round(mapa.distance(pos,d.origen))).catch(x=>{delete apuntado[clave];fallo(x)})}continue}
+   const antes=Object.keys(c).filter(u=>c[u]<c[yo]||c[u]===c[yo]&&u<yo).length;
+   if(!vistas.has(clave)){if(edad(d)<JUNTAR+antes*ESPERA)continue;vistas.add(clave);sonar()}
+   if(!ocultas.has(clave))lista.push([i,d,false,c[yo]])}
+  dibujar(lista)}
+ function sonar(){try{navigator.vibrate&&navigator.vibrate([400,200,400]);const a=new AudioContext(),o=a.createOscillator();o.frequency.value=880;o.connect(a.destination);o.start();o.stop(a.currentTime+.7);o.onended=()=>a.close()}catch(x){}}
+ function dibujar(lista){
+  const nueva=JSON.stringify(lista.map(([i,d,m])=>[i,d.viaje,m]));if(nueva===firma)return;firma=nueva;$('sols').innerHTML='';
+  for(const [i,d,mia,dist] of lista){const e=document.createElement('div');e.className='sol';
+   e.innerHTML=`<b>${mia?'Tu servicio':'Piden taxi a '+metros(dist)}</b><br>${esc(d.nombre)}<br>Está en: ${esc(d.origenTexto)||'punto en el mapa'}<br>Va a: ${esc(d.destinoTexto)}${mia?`<br><a href="tel:${esc(d.telefono)}">Llamar ${esc(d.telefono)}</a>`:''}<br>`;
+   const boton=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;e.append(b)};
+   const ir=m=>{meta=m;$('hacia').textContent='Ir a: '+m.texto;$('elige').hidden=false};
+   if(mia){boton('Ir por pasajero',()=>ir({punto:d.origen,texto:d.nombre}));boton('Ir al destino',()=>ir({texto:d.destinoTexto}));
+    boton('Terminar',()=>cerrar(i,'terminada'));boton('Cancelar',()=>confirm('¿Cancelar este servicio?')&&cerrar(i,'cancelada'))}
+   else{boton('Aceptar',()=>aceptar(i,d.viaje));boton('Ocultar',()=>{ocultas.add(i+d.viaje);revisar()})}
+   $('sols').append(e)}}
+ async function aceptar(i,viaje){try{
+   await db.runTransaction(async t=>{const d=(await t.get(ref(i))).data();
+    if(!d||d.estado!=='buscando'||d.viaje!==viaje)throw new Error('Ese servicio ya no está disponible.');
+    t.update(ref(i),{estado:'aceptada',taxi:yo,taxiNum:String(miDoc.taxi),taxiNombre:String(miDoc.nombre),placas:String(miDoc.placas||'')})});
+   $('libre').checked=false;latir()}catch(x){fallo(x)}}
+ async function cerrar(i,estado){try{await ref(i).update({estado});$('libre').checked=true;latir();if(viaje)terminar()}catch(x){fallo(x)}}
+ // la tarjeta va debajo del panel que esté a la vista
+ const medir=new ResizeObserver(()=>document.body.style.setProperty('--arriba',(($('nav').hidden?$('top'):$('nav')).offsetHeight+8)+'px'));medir.observe($('top'));medir.observe($('nav'));
+}
 
 // Administrador
 function verRegistros(){let s;

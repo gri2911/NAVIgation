@@ -1,0 +1,86 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NAVIgation Pasajero</title><meta name="theme-color" content="#0d1420">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+*{box-sizing:border-box}body{margin:0;padding:18px;font:16px system-ui,sans-serif;background:#0d1420;color:#f4f1ea;color-scheme:dark}
+h1{color:#f2b83b;margin:6px 0 16px}input,button{font:inherit;width:100%;padding:14px;margin:6px 0;border-radius:12px}
+input{background:#1d283b;color:#f4f1ea;border:1px solid #2c3a52}button{background:#f2b83b;color:#1a1303;border:0;font-weight:700}
+button.gris{background:#1d283b;color:#f4f1ea}#mapa{height:38vh;border-radius:14px;margin:8px 0}[hidden]{display:none!important}
+#taxi{font-size:3rem;color:#f2b83b;margin:8px 0}
+</style></head><body>
+<h1>NAVIgation</h1>
+<div id="acceso">
+<input id="email" type="email" placeholder="Correo"><input id="clave" type="password" placeholder="Contraseña (mínimo 6)">
+<button id="entrar">Entrar</button><button id="olvide" class="gris">Olvidé mi contraseña</button>
+<p>¿Primera vez? Llena también esto:</p>
+<input id="nombre" placeholder="Nombre"><input id="telefono" type="tel" placeholder="Teléfono (10 dígitos)">
+<button id="registrar">Registrarme</button></div>
+<div id="verificar" hidden><p>Te enviamos un correo. Abre el enlace (revisa también Spam) y regresa aquí.</p>
+<button id="listo">Ya verifiqué mi correo</button><button id="reenviar" class="gris">Enviar otra vez</button></div>
+<div id="pedir" hidden><p>¿Dónde estás? Toca el mapa para ajustar el punto.</p><div id="mapa"></div>
+<button id="aqui" class="gris">◎ Usar mi ubicación</button>
+<input id="origen" placeholder="Calle, número o referencia"><input id="destino" placeholder="¿A dónde vas?">
+<button id="solicitar">Solicitar taxi</button></div>
+<div id="estado" hidden><h2 id="titulo"></h2><div id="taxi"></div><p id="detalle"></p><button id="cancelar" class="gris">Cancelar</button></div>
+<p id="aviso" role="status"></p><button id="salir" class="gris" hidden>Cerrar sesión</button>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-auth-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const CONFIG={apiKey:"AIzaSyCja3ef7Wjy7qtYlWeroQeT9KyCjz0Q8J8",authDomain:"navigation-9a5c8.firebaseapp.com",projectId:"navigation-9a5c8",storageBucket:"navigation-9a5c8.firebasestorage.app",messagingSenderId:"199012916137",appId:"1:199012916137:web:8090feecd06f4868f582b8"};
+const $=id=>document.getElementById(id);
+// Nombre propio: la sesión del pasajero no se mezcla con la del taxista
+const app=firebase.initializeApp(CONFIG,'pasajero'),auth=app.auth(),db=app.firestore();auth.languageCode='es';
+const vista=v=>{for(const i of['acceso','verificar','pedir','estado'])$(i).hidden=i!==v};
+const decir=t=>$('aviso').textContent=t||'';
+const ERRORES={'auth/invalid-credential':'Correo o contraseña incorrectos.','auth/email-already-in-use':'Ese correo ya está registrado. Toca Entrar.',
+ 'auth/weak-password':'La contraseña necesita al menos 6 caracteres.','auth/invalid-email':'Revisa el correo.','auth/network-request-failed':'Sin conexión. Intenta otra vez.','auth/too-many-requests':'Espera unos minutos.'};
+const fallo=e=>decir(ERRORES[e.code]||'Error: '+e.message);
+let yo,perfil,mapa,punto,marca,parar,reloj;
+
+$('entrar').onclick=()=>auth.signInWithEmailAndPassword($('email').value.trim(),$('clave').value).catch(fallo);
+$('olvide').onclick=()=>auth.sendPasswordResetEmail($('email').value.trim()).then(()=>decir('Revisa tu correo para cambiar la contraseña.')).catch(fallo);
+$('registrar').onclick=async()=>{const nombre=$('nombre').value.trim(),telefono=$('telefono').value.replace(/\D/g,'');
+ if(!nombre||telefono.length<10)return decir('Escribe tu nombre y un teléfono de 10 dígitos.');
+ localStorage.pasajero=JSON.stringify({nombre,telefono});
+ try{const c=await auth.createUserWithEmailAndPassword($('email').value.trim(),$('clave').value);await c.user.sendEmailVerification()}catch(e){fallo(e)}};
+$('reenviar').onclick=()=>auth.currentUser.sendEmailVerification().then(()=>decir('Enviado.')).catch(fallo);
+$('listo').onclick=async()=>{try{await auth.currentUser.reload();if(!auth.currentUser.emailVerified)return decir('Todavía no aparece verificado.');
+ await auth.currentUser.getIdToken(true);entrar(auth.currentUser)}catch(e){fallo(e)}};
+$('salir').onclick=async()=>{await auth.signOut();location.reload()};
+
+auth.onAuthStateChanged(async u=>{decir('');$('salir').hidden=!u;if(!u)return vista('acceso');yo=u.uid;if(!u.emailVerified)await u.reload().catch(()=>{});if(!auth.currentUser.emailVerified)return vista('verificar');entrar(auth.currentUser)});
+
+async function entrar(u){try{decir('');
+ if(u.getIdToken)await u.getIdToken(true);// permiso al día tras verificar el correo
+ const ref=db.doc('pasajeros/'+yo);perfil=(await ref.get()).data();
+ if(!perfil){let g={};try{g=JSON.parse(localStorage.pasajero||'{}')}catch(x){}
+  const nombre=g.nombre||prompt('Tu nombre'),telefono=g.telefono||prompt('Tu teléfono');
+  if(!nombre||!telefono)return decir('Faltan tus datos. Recarga la página.');
+  perfil={nombre,telefono,email:u.email};await ref.set(perfil)}
+ if(parar)parar();parar=db.doc('solicitudes/'+yo).onSnapshot(s=>mostrar(s.data({serverTimestamps:'estimate'})),fallo)}catch(e){fallo(e)}}
+
+function mostrar(d){clearTimeout(reloj);
+ if(!d||d.estado==='terminada'||d.estado==='cancelada'){vista('pedir');if(d&&d.estado==='cancelada')decir('El servicio se canceló.');prepararMapa();return}
+ decir('');vista('estado');
+ if(d.estado==='buscando'){$('titulo').textContent='Buscando el taxi más cercano...';$('taxi').textContent='';$('detalle').textContent='Deja esta página abierta.';
+  const queda=300000-(d.t?Date.now()-d.t.toMillis():0);reloj=setTimeout(async()=>{await cancelar();decir('No hubo taxi disponible. Intenta otra vez.')},Math.max(0,queda))}
+ else{$('titulo').textContent='Va en camino tu taxi';$('taxi').textContent=d.taxiNum;$('detalle').textContent=d.taxiNombre+' · Placas '+d.placas}}
+
+function prepararMapa(){if(mapa)return mapa.invalidateSize();
+ mapa=L.map('mapa').setView([23.6,-102.5],5);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(mapa);
+ mapa.on('click',e=>marcar(e.latlng));ubicar()}
+function marcar(p){punto={lat:p.lat,lng:p.lng};if(!marca)marca=L.circleMarker(punto,{radius:11,color:'#fff',weight:3,fillColor:'#1769e0',fillOpacity:1}).addTo(mapa);else marca.setLatLng(punto)}
+function ubicar(){navigator.geolocation.getCurrentPosition(p=>{marcar({lat:p.coords.latitude,lng:p.coords.longitude});mapa.setView(punto,16)},
+ ()=>decir('No pude ver tu ubicación. Toca el mapa donde estás.'),{enableHighAccuracy:true,timeout:15000})}
+$('aqui').onclick=ubicar;
+
+$('solicitar').onclick=async()=>{const destino=$('destino').value.trim();
+ if(!punto)return decir('Marca en el mapa dónde estás.');if(!destino)return decir('Escribe a dónde vas.');
+ try{await db.doc('solicitudes/'+yo).set({pasajero:yo,nombre:perfil.nombre,telefono:perfil.telefono,origen:punto,origenTexto:$('origen').value.trim(),
+  destinoTexto:destino,estado:'buscando',viaje:String(Date.now()),candidatos:{},t:firebase.firestore.FieldValue.serverTimestamp()})}catch(e){fallo(e)}};
+const cancelar=()=>db.doc('solicitudes/'+yo).update({estado:'cancelada'}).catch(fallo);
+$('cancelar').onclick=()=>confirm('¿Cancelar tu solicitud?')&&cancelar();
+</script></body></html>
