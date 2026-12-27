@@ -72,6 +72,11 @@ input[type=range]{accent-color:var(--oro);padding:0;vertical-align:middle}
 #sols{top:auto;bottom:var(--abajo,190px);right:72px;max-height:45vh}
 .sol{padding:8px;margin-bottom:6px}.sol button{margin:6px 6px 0 0;padding:8px 10px;font-size:.9rem}
 #plegar{width:100%;margin:0;padding:8px 12px;border:2px solid var(--oro);background:var(--panel);color:var(--texto);border-radius:14px;margin-bottom:6px}
+#nav{zoom:.85}
+#pestana{width:100%;margin:0;padding:6px;background:var(--campo);color:var(--texto);border:1px solid var(--linea);font-size:.85rem}
+#bot.plegado>:not(#pestana){display:none}
+#bot.subiendo{animation:subir .3s ease-out}
+@keyframes subir{from{transform:translateY(70%)}to{transform:none}}
 button:active{transform:scale(.95);filter:brightness(1.35)}
 button.tocado{animation:tocado .6s}
 @keyframes tocado{0%,50%{background:#fff;color:#1a1303;box-shadow:0 0 0 5px #fff9}25%,75%{background:#f2b83b;color:#1a1303;box-shadow:0 0 0 2px #f2b83b}}
@@ -84,7 +89,7 @@ button.tocado{animation:tocado .6s}
 <input id="nombre" placeholder="Nombre"><input id="telefono" type="tel" placeholder="Teléfono"><input id="placas" placeholder="Placas"><input id="taxi" placeholder="Número de taxi">
 <button id="registrar">Registrarme</button><p id="aviso" role="status"></p><button id="salir0" hidden>Salir</button></div>
 <div id="top" class="caja" hidden>
-<div id="cab"><img src="icon.png" alt=""><b>NAVIgation</b><small>v16</small><button id="avatar" aria-label="Mi cuenta">👤</button>
+<div id="cab"><img src="icon.png" alt=""><b>NAVIgation</b><small>v18</small><button id="avatar" aria-label="Mi cuenta">👤</button>
 <div id="drop" hidden><button id="verMenu">Ver perfil</button><button id="salir">Cerrar sesión</button></div></div>
 <label><input type="checkbox" id="visible"> Visible a compañeros</label>
 <label><input type="checkbox" id="libre" checked> Disponible</label>
@@ -95,7 +100,7 @@ button.tocado{animation:tocado .6s}
 <div id="nav" class="caja" hidden><div id="flecha">⬆️</div><div id="paso"><b id="dist"></b><span id="instr"></span></div>
 <div><div id="resto"></div><small style="opacity:.6;font-size:.65rem">© OpenStreetMap</small></div><button id="terminar">Terminar</button></div>
 <div id="controles" hidden><button id="miPos">◎ Centrar</button><button id="mas" aria-label="Acercar">+</button><button id="menos" aria-label="Alejar">−</button></div>
-<div id="bot" class="caja" hidden><label id="para">Hablar con<select id="canal"><option value="todos">Todos a la vez</option></select></label><button id="ptt">Mantén y habla</button><div id="estado" role="status"></div><small style="width:100%;opacity:.7">La base siempre ve tu ubicación mientras usas la app.</small></div>
+<div id="bot" class="caja" hidden><button id="pestana" aria-expanded="true">▼ Ocultar radio</button><label id="para">Hablar con<select id="canal"><option value="todos">Todos a la vez</option></select></label><button id="ptt">Mantén y habla</button><div id="estado" role="status"></div><small style="width:100%;opacity:.7">La base siempre ve tu ubicación mientras usas la app.</small></div>
 <div id="menu" class="caja" hidden><button id="cerrarMenu">Volver al mapa</button>
 <h2>Mi perfil</h2><img id="fotoGrande" alt="Mi foto" hidden><label>Cambiar foto <input type="file" id="foto" accept="image/*"></label><div id="perfil" style="white-space:pre-line"></div>
 <h2>Ajustes</h2>
@@ -271,7 +276,7 @@ $('enApp').onclick=async()=>{$('elige').hidden=true;
    const [r]=await(await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&viewbox=${cerca}&q=`+encodeURIComponent(meta.texto))).json();
    if(!r)return $('estado').textContent='No encontré ese destino. Agrega la colonia o ciudad.';p={lat:+r.lat,lng:+r.lon}}
   await trazar(p);
-  $('top').hidden=true;$('nav').hidden=false;$('estado').textContent='';
+  $('top').hidden=true;$('nav').hidden=false;$('estado').textContent='';radio(true);
   siguiendo=true;rumbo=rumboRuta();noDormir(true);pintar();vista(true);avanzar()}catch(x){fallo(x)}};
 
 async function trazar(destino,previo){
@@ -344,9 +349,14 @@ function avanzar(){if(!viaje||!pos)return;
 async function noDormir(si){if(window.NaviApp)return NaviApp.pantalla(si||$('pantalla').checked);try{if(si){if(navigator.wakeLock)candadoNav=await navigator.wakeLock.request('screen')}else if(candadoNav){await candadoNav.release();candadoNav=null}}catch(x){}}
 function calcRumbo(a,b){const r=Math.PI/180,y=Math.sin((b.lng-a.lng)*r)*Math.cos(b.lat*r),x=Math.cos(a.lat*r)*Math.sin(b.lat*r)-Math.sin(a.lat*r)*Math.cos(b.lat*r)*Math.cos((b.lng-a.lng)*r);return(Math.atan2(y,x)/r+360)%360}
 function terminar(){vista(false);viaje=null;siguiendo=false;noDormir(false);if(linea)linea.remove();if(flechaYo)flechaYo.remove();linea=flechaYo=null;
- $('nav').hidden=true;$('top').hidden=false;$('estado').textContent='';pintar()}
+ $('nav').hidden=true;$('top').hidden=false;radio(false);$('estado').textContent='';pintar()}
 $('terminar').onclick=terminar;
 
+// Pestaña para esconder o mostrar la barra del radio
+function radio(oculto){$('bot').classList.toggle('plegado',oculto);
+ $('bot').classList.toggle('subiendo',!oculto);$('pestana').setAttribute('aria-expanded',!oculto);
+ $('pestana').textContent=oculto?'▲ Mostrar radio':'▼ Ocultar radio'}
+$('pestana').onclick=()=>radio(!$('bot').classList.contains('plegado'));
 // Controles del mapa
 new ResizeObserver(()=>$('controles').style.setProperty('--alto',$('bot').offsetHeight+22+'px')).observe($('bot'));
 $('miPos').onclick=()=>{if(!pos)return $('estado').textContent='Activa tu GPS.';if(viaje){siguiendo=true;vista(true);mapa.setView(pos,17)}else mapa.setView(pos,16)};
@@ -382,7 +392,7 @@ function servicios(latir){
   clientes.forEach(m=>m.remove());clientes=[];
   for(const [i,d,mia] of lista){if(!d.origen)continue;
    clientes.push(L.circleMarker(d.origen,{radius:13,color:'#fff',weight:4,fillColor:'#a855f7',fillOpacity:1}).addTo(mapa).bindTooltip('<span class="et">🙋 '+esc(d.nombre)+'</span>',{permanent:true,direction:'top'}));
-   if(mia&&!viaje&&pos&&!ultimaLista.includes(claves.find(k=>k.startsWith(i)))){siguiendo=false;mapa.fitBounds([[pos.lat,pos.lng],[d.origen.lat,d.origen.lng]],{padding:[80,80],maxZoom:16})}}
+   if(mia&&!viaje&&pos&&!ultimaLista.includes(claves.find(k=>k.startsWith(i)))){siguiendo=false;mapa.fitBounds([[pos.lat,pos.lng],[d.origen.lat,d.origen.lng]],{paddingTopLeft:[40,$('top').offsetHeight+40],paddingBottomRight:[80,$('bot').offsetHeight+110],maxZoom:16})}}
   ultimaLista=claves;if(!lista.length)return;
   const plegar=document.createElement('button'),titulo=()=>plegar.textContent=(chico?'▲ Ver ':'▼ Ocultar ')+(lista[0][2]?'servicio de '+lista[0][1].nombre:'solicitudes ('+lista.length+')');
   plegar.id='plegar';titulo();$('sols').append(plegar);
