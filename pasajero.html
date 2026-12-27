@@ -8,6 +8,9 @@ h1{color:#f2b83b;margin:6px 0 16px}input,button{font:inherit;width:100%;padding:
 input{background:#1d283b;color:#f4f1ea;border:1px solid #2c3a52}button{background:#f2b83b;color:#1a1303;border:0;font-weight:700}
 button.gris{background:#1d283b;color:#f4f1ea}#mapa{height:38vh;border-radius:14px;margin:8px 0}[hidden]{display:none!important}
 #taxi{font-size:3rem;color:#f2b83b;margin:8px 0}
+button:active{transform:scale(.95);filter:brightness(1.35)}
+button.tocado{animation:tocado .6s}
+@keyframes tocado{0%,50%{background:#fff;color:#1a1303;box-shadow:0 0 0 5px #fff9}25%,75%{background:#f2b83b;color:#1a1303;box-shadow:0 0 0 2px #f2b83b}}
 </style></head><body>
 <h1>NAVIgation</h1>
 <div id="acceso">
@@ -29,6 +32,11 @@ button.gris{background:#1d283b;color:#f4f1ea}#mapa{height:38vh;border-radius:14p
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-auth-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-firestore-compat.js"></script>
 <script>
+// Destello y vibración corta para saber que el botón sí se tocó
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ b.classList.remove('tocado');void b.offsetWidth;b.classList.add('tocado');
+ b.onanimationend=()=>b.classList.remove('tocado');
+ if(navigator.vibrate)navigator.vibrate(35)},true);
 const CONFIG={apiKey:"AIzaSyCja3ef7Wjy7qtYlWeroQeT9KyCjz0Q8J8",authDomain:"navigation-9a5c8.firebaseapp.com",projectId:"navigation-9a5c8",storageBucket:"navigation-9a5c8.firebasestorage.app",messagingSenderId:"199012916137",appId:"1:199012916137:web:8090feecd06f4868f582b8"};
 const $=id=>document.getElementById(id);
 // Nombre propio: la sesión del pasajero no se mezcla con la del taxista
