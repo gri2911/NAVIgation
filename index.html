@@ -46,6 +46,14 @@ input[type=range]{accent-color:var(--oro);padding:0;vertical-align:middle}
 #canal{display:block;width:100%;min-width:0;margin:4px 0 0}
 #ptt{width:88px;height:88px;flex:none;padding:6px;margin:4px;font-size:.95rem}
 #estado{width:100%;font-size:.9rem}#estado:empty{display:none}
+#cab{grid-column:span 6;display:flex;align-items:center;gap:10px;position:relative}
+#cab>img{width:38px;height:38px;border-radius:10px}#cab b{font-size:1.35rem;color:var(--oro)}#cab small{opacity:.6}
+#top #avatar{margin-left:auto;width:44px;height:44px;padding:0;border-radius:50%;border:2px solid var(--oro);background:var(--campo) center/cover}
+#drop{position:absolute;right:0;top:52px;z-index:20;display:flex;flex-direction:column;gap:6px;padding:8px;width:190px;background:var(--panel);border:1px solid var(--linea);border-radius:14px;box-shadow:0 10px 24px #000a}
+#drop button{background:var(--campo);color:var(--texto);text-align:left}
+#top #destino{grid-column:span 4}#top #ruta{grid-column:span 2}#top #gmaps,#top #verAdmin{grid-column:span 3}
+#top:has(#verAdmin[hidden]) #gmaps{grid-column:span 6}
+#fotoGrande{width:128px;height:128px;border-radius:50%;display:block;margin-bottom:8px;border:3px solid var(--oro)}
 </style>
 </head><body>
 <div id="mapa"></div>
@@ -55,13 +63,15 @@ input[type=range]{accent-color:var(--oro);padding:0;vertical-align:middle}
 <input id="nombre" placeholder="Nombre"><input id="telefono" type="tel" placeholder="Teléfono"><input id="placas" placeholder="Placas"><input id="taxi" placeholder="Número de taxi">
 <button id="registrar">Registrarme</button><p id="aviso" role="status"></p><button id="salir0" hidden>Salir</button></div>
 <div id="top" class="caja" hidden>
+<div id="cab"><img src="icon.png" alt=""><b>NAVIgation</b><small>v7</small><button id="avatar" aria-label="Mi cuenta">👤</button>
+<div id="drop" hidden><button id="verMenu">Ver perfil</button><button id="salir">Cerrar sesión</button></div></div>
 <label><input type="checkbox" id="visible"> Verme en mapa</label>
 <label><input type="checkbox" id="libre" checked> Disponible</label>
-<button id="verAdmin" hidden>Taxistas</button><button id="verMenu">Menú</button><button id="salir">Salir</button>
+<button id="verAdmin" hidden>Taxistas</button>
 <input id="destino" placeholder="Destino" style="flex:1;min-width:120px"><button id="ruta">Ruta</button><button id="gmaps">Google Maps</button></div>
 <div id="bot" class="caja" hidden><label id="para">Hablar con<select id="canal"><option value="todos">Todos a la vez</option></select></label><button id="ptt">Mantén y habla</button><div id="estado" role="status"></div></div>
 <div id="menu" class="caja" hidden><button id="cerrarMenu">Volver al mapa</button>
-<h2>Mi perfil</h2><div id="perfil" style="white-space:pre-line"></div>
+<h2>Mi perfil</h2><img id="fotoGrande" alt="Mi foto" hidden><label>Cambiar foto <input type="file" id="foto" accept="image/*"></label><div id="perfil" style="white-space:pre-line"></div>
 <h2>Ajustes</h2>
 <label><input type="checkbox" id="silencio"> Silenciar radio</label><br>
 <label>Volumen <input type="range" id="volumen" min="0" max="1" step="0.1"></label><br>
@@ -105,7 +115,8 @@ auth.onAuthStateChanged(async u=>{
 async function iniciar(d){
  entro=true;$('login').hidden=true;$('top').hidden=$('bot').hidden=false;$('verAdmin').hidden=!admin;
  const yoPub=db.doc('publico/'+yo);
- const latir=()=>yoPub.set({nombre:d.nombre,taxi:d.taxi,libre:$('libre').checked,visto:ahora()}).catch(fallo);
+ miFoto=localStorage['foto_'+yo]||(await yoPub.get().then(x=>x.data()&&x.data().foto).catch(()=>''))||'';
+ const latir=()=>yoPub.set({foto:miFoto,nombre:d.nombre,taxi:d.taxi,libre:$('libre').checked,visto:ahora()}).catch(fallo);
  await latir();timer=setInterval(()=>{latir();pintar()},60000);$('libre').onchange=latir;
  subs.push(db.collection('publico').onSnapshot(s=>{gente={};s.forEach(x=>gente[x.id]=x.data({serverTimestamps:'estimate'}));pintar()},fallo));
  subs.push(db.collection('ubicaciones').onSnapshot(s=>{ubic={};s.forEach(x=>ubic[x.id]=x.data());pintar()},fallo));
@@ -116,8 +127,12 @@ async function iniciar(d){
  escuchar('todos');escuchar(yo);
  if(admin)verRegistros();
  menu(d,latir);
+ verFoto();
+ $('avatar').onclick=e=>{e.stopPropagation();$('drop').hidden=!$('drop').hidden};
+ document.addEventListener('click',()=>$('drop').hidden=true);
+ $('foto').onchange=e=>ponerFoto(e.target.files[0],latir).catch(fallo);
 }
-let ultimo=0,miDoc,refrescar;
+let ultimo=0,miDoc,refrescar,miFoto='';
 function publicar(){const v=$('visible').checked,r=db.doc('ubicaciones/'+yo);
  if(!v){r.delete().catch(fallo);ultimo=0;return}
  if(pos&&Date.now()-ultimo>30000){ultimo=Date.now();r.set(pos).catch(fallo)}}
@@ -194,6 +209,11 @@ async function historial(){
   a.controls=true;a.src=x.audio;a.style.display='block';e.append(a);$('historial').append(e)}
 }
 
+// Foto de perfil
+function verFoto(){if(!miFoto)return;$('avatar').textContent='';$('avatar').style.backgroundImage=`url(${miFoto})`;$('fotoGrande').src=miFoto;$('fotoGrande').hidden=false}
+async function ponerFoto(f,latir){if(!f)return;const i=await createImageBitmap(f),c=document.createElement('canvas'),l=Math.min(i.width,i.height);c.width=c.height=128;
+ c.getContext('2d').drawImage(i,(i.width-l)/2,(i.height-l)/2,l,l,0,0,128,128);miFoto=c.toDataURL('image/jpeg',.7);localStorage['foto_'+yo]=miFoto;verFoto();await latir()}
+
 // Rutas
 $('gmaps').onclick=()=>{const q=$('destino').value.trim();if(q)window.open('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(q))};
 $('ruta').onclick=async()=>{const q=$('destino').value.trim();
@@ -209,7 +229,7 @@ function verRegistros(){let s;
  const dibujar=()=>{if(!s)return;$('lista').innerHTML='';
   let pendientes=0;
   s.forEach(x=>{const d=x.data(),e=document.createElement('div'),g=gente[x.id];e.className='fila';
-   e.innerHTML=`<b>Taxi ${esc(d.taxi)} - ${esc(d.nombre)}</b><br>Placas ${esc(d.placas)}<br>${esc(d.telefono)}<br>${esc(d.email)}<br>${g&&enLinea(g)?(g.libre?'En línea, disponible':'En línea, ocupado'):'Desconectado'}<br><button>${d.aprobado?'Suspender':'Autorizar'}</button>`;
+   e.innerHTML=`${g&&String(g.foto).startsWith('data:image/jpeg;base64,')?`<img src="${esc(g.foto)}" alt="" width="48" height="48" style="border-radius:50%;float:right">`:''}<b>Taxi ${esc(d.taxi)} - ${esc(d.nombre)}</b><br>Placas ${esc(d.placas)}<br>${esc(d.telefono)}<br>${esc(d.email)}<br>${g&&enLinea(g)?(g.libre?'En línea, disponible':'En línea, ocupado'):'Desconectado'}<br><button>${d.aprobado?'Suspender':'Autorizar'}</button>`;
    if(d.porRevisar){pendientes++;const c=document.createElement('div');c.style.whiteSpace='pre-line';
     c.textContent='Cambios por revisar:\n'+Object.keys(d.anterior).filter(k=>d.anterior[k]!==d[k]).map(k=>k+': antes '+d.anterior[k]+', ahora '+d[k]).join('\n')+'\n';
     for(const [texto,ok] of[['Aceptar cambios',true],['Rechazar cambios',false]]){const b=document.createElement('button');b.textContent=texto;b.style.marginRight='6px';
