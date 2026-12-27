@@ -117,13 +117,14 @@ function avisar(d){const t=d&&d.estado==='aceptada'&&{llegando:'📍 Ya voy lleg
 // Tiempo estimado: se consulta dónde va la unidad cada 30 segundos
 let relojEta,claveEta='';
 function estimar(d){const activo=d&&d.estado==='aceptada'&&d.aviso!=='afuera',clave=activo?d.taxi+d.viaje:'';
- if(clave===claveEta)return;claveEta=clave;clearInterval(relojEta);$('eta').textContent='';if(!activo)return;
- const calcular=async()=>{try{const t=(await db.doc('rastreo/'+d.taxi).get()).data();if(!t||clave!==claveEta)return;
+ if(clave===claveEta)return;claveEta=clave;clearInterval(relojEta);$('eta').textContent=activo?'⏱️ Calculando tiempo de llegada...':'';if(!activo)return;
+ const sinDato=()=>{if(clave===claveEta)$('eta').textContent='⏱️ Tiempo de llegada no disponible por ahora'};
+ const calcular=async()=>{try{const t=(await db.doc('rastreo/'+d.taxi).get()).data();if(!t)return sinDato();if(clave!==claveEta)return;
    let metros,segundos;
    try{const r=(await(await fetch(`https://router.project-osrm.org/route/v1/driving/${t.lng},${t.lat};${d.origen.lng},${d.origen.lat}?overview=false`)).json()).routes[0];metros=r.distance;segundos=r.duration}
    catch(x){metros=L.latLng(t.lat,t.lng).distanceTo(d.origen)*1.4;segundos=metros/(25/3.6)}
    if(clave!==claveEta)return;const min=Math.max(1,Math.round(segundos/60));
-   $('eta').textContent=`⏱️ Llega en ${min} min aprox. (${metros<1000?Math.round(metros)+' m':(metros/1000).toFixed(1)+' km'})`}catch(x){$('eta').textContent=''}};
+   $('eta').textContent=`⏱️ Llega en ${min} min aprox. (${metros<1000?Math.round(metros)+' m':(metros/1000).toFixed(1)+' km'})`}catch(x){sinDato()}};
  calcular();relojEta=setInterval(calcular,30000)}
 function mostrar(d){clearTimeout(reloj);avisar(d);estimar(d);
  if(!d||d.estado==='terminada'||d.estado==='cancelada'){vista('pedir');if(d&&d.estado==='cancelada')decir('El servicio se canceló.');prepararMapa();return}
