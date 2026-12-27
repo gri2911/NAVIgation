@@ -54,6 +54,9 @@ input[type=range]{accent-color:var(--oro);padding:0;vertical-align:middle}
 #top #destino{grid-column:span 4}#top #ruta{grid-column:span 2}#top #gmaps,#top #verAdmin{grid-column:span 3}
 #top:has(#verAdmin[hidden]) #gmaps{grid-column:span 6}
 #fotoGrande{width:128px;height:128px;border-radius:50%;display:block;margin-bottom:8px;border:3px solid var(--oro)}
+#top #verAdmin{grid-column:span 6}
+#elige{left:16px;right:16px;top:35%;z-index:1500;display:flex;flex-direction:column;gap:8px;padding:18px;border-radius:18px;border:1px solid var(--linea);box-shadow:0 12px 30px #000a}
+#terminar{position:fixed;z-index:1100;left:12px;top:50%}
 </style>
 </head><body>
 <div id="mapa"></div>
@@ -63,12 +66,14 @@ input[type=range]{accent-color:var(--oro);padding:0;vertical-align:middle}
 <input id="nombre" placeholder="Nombre"><input id="telefono" type="tel" placeholder="Teléfono"><input id="placas" placeholder="Placas"><input id="taxi" placeholder="Número de taxi">
 <button id="registrar">Registrarme</button><p id="aviso" role="status"></p><button id="salir0" hidden>Salir</button></div>
 <div id="top" class="caja" hidden>
-<div id="cab"><img src="icon.png" alt=""><b>NAVIgation</b><small>v7</small><button id="avatar" aria-label="Mi cuenta">👤</button>
+<div id="cab"><img src="icon.png" alt=""><b>NAVIgation</b><small>v8</small><button id="avatar" aria-label="Mi cuenta">👤</button>
 <div id="drop" hidden><button id="verMenu">Ver perfil</button><button id="salir">Cerrar sesión</button></div></div>
 <label><input type="checkbox" id="visible"> Verme en mapa</label>
 <label><input type="checkbox" id="libre" checked> Disponible</label>
 <button id="verAdmin" hidden>Taxistas</button>
-<input id="destino" placeholder="Destino" style="flex:1;min-width:120px"><button id="ruta">Ruta</button><button id="gmaps">Google Maps</button></div>
+<input id="destino" placeholder="Destino o elige compañero" style="flex:1;min-width:120px"><button id="ruta">Ruta</button></div>
+<div id="elige" class="caja" hidden><b id="hacia"></b><button id="enApp">Navegar en la app</button><button id="gmaps">Abrir en Google Maps</button><button id="cancelar">Cancelar</button></div>
+<button id="terminar" hidden>Terminar ruta</button>
 <div id="bot" class="caja" hidden><label id="para">Hablar con<select id="canal"><option value="todos">Todos a la vez</option></select></label><button id="ptt">Mantén y habla</button><div id="estado" role="status"></div></div>
 <div id="menu" class="caja" hidden><button id="cerrarMenu">Volver al mapa</button>
 <h2>Mi perfil</h2><img id="fotoGrande" alt="Mi foto" hidden><label>Cambiar foto <input type="file" id="foto" accept="image/*"></label><div id="perfil" style="white-space:pre-line"></div>
@@ -123,7 +128,7 @@ async function iniciar(d){
  $('visible').checked=localStorage.visible==='1';
  $('visible').onchange=()=>{localStorage.visible=$('visible').checked?'1':'0';publicar()};
  gps=navigator.geolocation.watchPosition(p=>{const primera=!pos;pos={lat:p.coords.latitude,lng:p.coords.longitude};
-  if(primera)mapa.setView(pos,14);publicar();pintar()},fallo,{enableHighAccuracy:true});
+  if(primera)mapa.setView(pos,14);else if(siguiendo)mapa.panTo(pos);publicar();pintar()},fallo,{enableHighAccuracy:true});
  escuchar('todos');escuchar(yo);
  if(admin)verRegistros();
  menu(d,latir);
@@ -215,14 +220,25 @@ async function ponerFoto(f,latir){if(!f)return;const i=await createImageBitmap(f
  c.getContext('2d').drawImage(i,(i.width-l)/2,(i.height-l)/2,l,l,0,0,128,128);miFoto=c.toDataURL('image/jpeg',.7);localStorage['foto_'+yo]=miFoto;verFoto();await latir()}
 
 // Rutas
-$('gmaps').onclick=()=>{const q=$('destino').value.trim();if(q)window.open('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(q))};
-$('ruta').onclick=async()=>{const q=$('destino').value.trim();
- if(!q||!pos)return $('estado').textContent='Escribe un destino y activa tu GPS.';
- try{const [p]=await(await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q))).json();
-  if(!p)return $('estado').textContent='No encontré ese destino. Agrega la ciudad.';
-  const j=await(await fetch(`https://router.project-osrm.org/route/v1/driving/${pos.lng},${pos.lat};${p.lon},${p.lat}?overview=full&geometries=geojson`)).json(),r=j.routes[0];
-  if(linea)linea.remove();linea=L.geoJSON(r.geometry,{style:{weight:6,color:'#1769e0'}}).addTo(mapa);mapa.fitBounds(linea.getBounds(),{padding:[50,120]});
+let meta,siguiendo=false;
+$('ruta').onclick=()=>{const q=$('destino').value.trim(),id=$('canal').value;
+ if(q)meta={texto:q};
+ else if(ubic[id]&&gente[id])meta={punto:ubic[id],texto:'Taxi '+gente[id].taxi};
+ else return $('estado').textContent=id==='todos'?'Escribe un destino o elige un compañero.':'Ese compañero no comparte su ubicación.';
+ $('hacia').textContent='Ir a: '+meta.texto;$('elige').hidden=false};
+$('cancelar').onclick=()=>$('elige').hidden=true;
+$('gmaps').onclick=()=>{$('elige').hidden=true;
+ window.open('https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(meta.punto?meta.punto.lat+','+meta.punto.lng:meta.texto))};
+$('enApp').onclick=async()=>{$('elige').hidden=true;
+ if(!pos)return $('estado').textContent='Activa tu GPS.';
+ try{let p=meta.punto;
+  if(!p){const [r]=await(await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(meta.texto))).json();
+   if(!r)return $('estado').textContent='No encontré ese destino. Agrega la ciudad.';p={lat:r.lat,lng:r.lon}}
+  const r=(await(await fetch(`https://router.project-osrm.org/route/v1/driving/${pos.lng},${pos.lat};${p.lng},${p.lat}?overview=full&geometries=geojson`)).json()).routes[0];
+  if(linea)linea.remove();linea=L.geoJSON(r.geometry,{style:{weight:7,color:'#1769e0'}}).addTo(mapa);
+  siguiendo=true;mapa.setView(pos,17);$('terminar').hidden=false;
   $('estado').textContent=(r.distance/1000).toFixed(1)+' km, '+Math.round(r.duration/60)+' min'}catch(x){fallo(x)}};
+$('terminar').onclick=()=>{siguiendo=false;if(linea)linea.remove();$('terminar').hidden=true;$('estado').textContent=''};
 
 // Administrador
 function verRegistros(){let s;
