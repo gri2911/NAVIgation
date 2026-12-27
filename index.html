@@ -69,6 +69,9 @@ input[type=range]{accent-color:var(--oro);padding:0;vertical-align:middle}
 .sol button{margin:8px 6px 0 0;padding:10px 12px}.sol a{color:var(--oro);font-weight:700}
 #controles{opacity:.55}#controles:active{opacity:1}
 .yoNav{font-size:0}.yoNav svg{display:block;filter:drop-shadow(0 2px 4px #0008)}
+#sols{top:auto;bottom:var(--abajo,190px);right:72px;max-height:45vh}
+.sol{padding:8px;margin-bottom:6px}.sol button{margin:6px 6px 0 0;padding:8px 10px;font-size:.9rem}
+#plegar{width:100%;margin:0;padding:8px 12px;border:2px solid var(--oro);background:var(--panel);color:var(--texto);border-radius:14px;margin-bottom:6px}
 button:active{transform:scale(.95);filter:brightness(1.35)}
 button.tocado{animation:tocado .6s}
 @keyframes tocado{0%,50%{background:#fff;color:#1a1303;box-shadow:0 0 0 5px #fff9}25%,75%{background:#f2b83b;color:#1a1303;box-shadow:0 0 0 2px #f2b83b}}
@@ -81,7 +84,7 @@ button.tocado{animation:tocado .6s}
 <input id="nombre" placeholder="Nombre"><input id="telefono" type="tel" placeholder="Teléfono"><input id="placas" placeholder="Placas"><input id="taxi" placeholder="Número de taxi">
 <button id="registrar">Registrarme</button><p id="aviso" role="status"></p><button id="salir0" hidden>Salir</button></div>
 <div id="top" class="caja" hidden>
-<div id="cab"><img src="icon.png" alt=""><b>NAVIgation</b><small>v14</small><button id="avatar" aria-label="Mi cuenta">👤</button>
+<div id="cab"><img src="icon.png" alt=""><b>NAVIgation</b><small>v15</small><button id="avatar" aria-label="Mi cuenta">👤</button>
 <div id="drop" hidden><button id="verMenu">Ver perfil</button><button id="salir">Cerrar sesión</button></div></div>
 <label><input type="checkbox" id="visible"> Visible a compañeros</label>
 <label><input type="checkbox" id="libre" checked> Disponible</label>
@@ -371,16 +374,29 @@ function servicios(latir){
    if(!ocultas.has(clave))lista.push([i,d,false,c[yo]])}
   dibujar(lista)}
  function sonar(){try{navigator.vibrate&&navigator.vibrate([400,200,400]);const a=new AudioContext(),o=a.createOscillator();o.frequency.value=880;o.connect(a.destination);o.start();o.stop(a.currentTime+.7);o.onended=()=>a.close()}catch(x){}}
+ let chico=false,clientes=[],ultimaLista=[];
  function dibujar(lista){
   const nueva=JSON.stringify(lista.map(([i,d,m])=>[i,d.viaje,m]));if(nueva===firma)return;firma=nueva;$('sols').innerHTML='';
-  for(const [i,d,mia,dist] of lista){const e=document.createElement('div');e.className='sol';
+  // Si llega algo nuevo, el panel se abre; el punto del cliente queda marcado en el mapa
+  const claves=lista.map(([i,d,m])=>i+d.viaje+m);if(claves.some(k=>!ultimaLista.includes(k)))chico=false;
+  clientes.forEach(m=>m.remove());clientes=[];
+  for(const [i,d,mia] of lista){if(!d.origen)continue;
+   clientes.push(L.circleMarker(d.origen,{radius:13,color:'#fff',weight:4,fillColor:'#a855f7',fillOpacity:1}).addTo(mapa).bindTooltip('<span class="et">🙋 '+esc(d.nombre)+'</span>',{permanent:true,direction:'top'}));
+   if(mia&&!viaje&&pos&&!ultimaLista.includes(claves.find(k=>k.startsWith(i)))){siguiendo=false;mapa.fitBounds([[pos.lat,pos.lng],[d.origen.lat,d.origen.lng]],{padding:[80,80],maxZoom:16})}}
+  ultimaLista=claves;if(!lista.length)return;
+  const plegar=document.createElement('button'),titulo=()=>plegar.textContent=(chico?'▲ Ver ':'▼ Ocultar ')+(lista[0][2]?'servicio de '+lista[0][1].nombre:'solicitudes ('+lista.length+')');
+  plegar.id='plegar';titulo();$('sols').append(plegar);
+  for(const [i,d,mia,dist] of lista){const e=document.createElement('div');e.className='sol';e.hidden=chico;
    e.innerHTML=`<b>${mia?'Tu servicio':'Piden taxi a '+metros(dist)}</b><br>${esc(d.nombre)}<br>Está en: ${esc(d.origenTexto)||'punto en el mapa'}<br>Va a: ${esc(d.destinoTexto)}${mia?`<br><a href="tel:${esc(d.telefono)}">Llamar ${esc(d.telefono)}</a>`:''}<br>`;
    const boton=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;e.append(b)};
    const ir=m=>{meta=m;$('hacia').textContent='Ir a: '+m.texto;$('elige').hidden=false};
    if(mia){boton('Ir por pasajero',()=>ir({punto:d.origen,texto:d.nombre}));boton('Ir al destino',()=>ir({texto:d.destinoTexto}));
     boton('Terminar',()=>cerrar(i,'terminada'));boton('Cancelar',()=>confirm('¿Cancelar este servicio?')&&cerrar(i,'cancelada'))}
    else{boton('Aceptar',()=>aceptar(i,d.viaje));boton('Ocultar',()=>{ocultas.add(i+d.viaje);revisar()})}
-   $('sols').append(e)}}
+   $('sols').append(e)}
+  const poner=v=>{chico=v;titulo();$('sols').querySelectorAll('.sol').forEach(x=>x.hidden=v)};
+  plegar.onclick=()=>poner(!chico);
+  $('sols').querySelectorAll('.sol button').forEach(b=>{if(b.textContent.startsWith('Ir '))b.addEventListener('click',()=>poner(true))})}
  async function aceptar(i,viaje){try{
    await db.runTransaction(async t=>{const d=(await t.get(ref(i))).data();
     if(!d||d.estado!=='buscando'||d.viaje!==viaje)throw new Error('Ese servicio ya no está disponible.');
@@ -388,7 +404,8 @@ function servicios(latir){
    $('libre').checked=false;latir()}catch(x){fallo(x)}}
  async function cerrar(i,estado){try{await ref(i).update({estado});$('libre').checked=true;latir();if(viaje)terminar()}catch(x){fallo(x)}}
  // la tarjeta va debajo del panel que esté a la vista
- const medir=new ResizeObserver(()=>document.body.style.setProperty('--arriba',(($('nav').hidden?$('top'):$('nav')).offsetHeight+8)+'px'));medir.observe($('top'));medir.observe($('nav'));
+ const abajo=new ResizeObserver(()=>document.body.style.setProperty('--abajo',$('bot').offsetHeight+8+'px'));abajo.observe($('bot'));
+  const medir=new ResizeObserver(()=>document.body.style.setProperty('--arriba',(($('nav').hidden?$('top'):$('nav')).offsetHeight+8)+'px'));medir.observe($('top'));medir.observe($('nav'));
 }
 
 // Administrador

@@ -11,6 +11,9 @@ button.gris{background:#1d283b;color:#f4f1ea}#mapa{height:38vh;border-radius:14p
 button:active{transform:scale(.95);filter:brightness(1.35)}
 button.tocado{animation:tocado .6s}
 @keyframes tocado{0%,50%{background:#fff;color:#1a1303;box-shadow:0 0 0 5px #fff9}25%,75%{background:#f2b83b;color:#1a1303;box-shadow:0 0 0 2px #f2b83b}}
+#cuenta{position:fixed;top:14px;right:14px;width:46px;height:46px;margin:0;padding:0;border-radius:50%;background:#1d283b;border:2px solid #f2b83b;z-index:2001}
+#menu{position:fixed;inset:0;z-index:2000;background:#0d1420;padding:70px 18px 18px;overflow:auto}
+.spam{border:2px solid #f2b83b;border-radius:14px;padding:14px;background:#1d283b}.spam b{color:#f2b83b}
 </style></head><body>
 <h1>NAVIgation</h1>
 <div id="acceso">
@@ -19,14 +22,17 @@ button.tocado{animation:tocado .6s}
 <p>¿Primera vez como cliente? Llena también esto. Si eres chofer, usa tu mismo correo y contraseña.</p>
 <input id="nombre" placeholder="Nombre"><input id="telefono" type="tel" placeholder="Teléfono (10 dígitos)">
 <button id="registrar">Registrarme</button></div>
-<div id="verificar" hidden><p>Verifica tu correo. Si no te ha llegado, toca "Enviar otra vez". Abre el enlace (revisa también Spam) y regresa aquí.</p>
+<div id="verificar" hidden><p class="spam">📩 Te enviamos un correo a <span id="aquien"></span>. Ábrelo y toca el enlace.<br><b>¿No lo ves? Revisa la carpeta de Spam</b> (correo no deseado).</p>
 <button id="listo">Ya verifiqué mi correo</button><button id="reenviar" class="gris">Enviar otra vez</button></div>
 <div id="pedir" hidden><p>¿Dónde estás? Toca el mapa para ajustar el punto.</p><div id="mapa"></div>
 <button id="aqui" class="gris">◎ Usar mi ubicación</button>
 <input id="origen" placeholder="Calle, número o referencia"><input id="destino" placeholder="¿A dónde vas?">
 <button id="solicitar">Solicitar taxi</button></div>
 <div id="estado" hidden><h2 id="titulo"></h2><div id="taxi"></div><p id="detalle"></p><button id="cancelar" class="gris">Cancelar</button></div>
-<p id="aviso" role="status"></p><button id="salir" class="gris" hidden>Cerrar sesión</button>
+<p id="aviso" role="status"></p><button id="cuenta" aria-label="Mi cuenta" hidden>👤</button>
+<div id="menu" hidden><h2>Mi cuenta</h2><div id="datos" hidden><p id="micorreo"></p><label>Nombre<input id="edNombre"></label><label>Teléfono<input id="edTelefono" type="tel"></label>
+<button id="guardar">Guardar cambios</button><p id="resultado" role="status"></p></div>
+<button id="salir" class="gris">Cerrar sesión</button><button id="volver" class="gris">Volver</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-auth-compat.js"></script>
@@ -41,7 +47,7 @@ const CONFIG={apiKey:"AIzaSyCja3ef7Wjy7qtYlWeroQeT9KyCjz0Q8J8",authDomain:"navig
 const $=id=>document.getElementById(id);
 // Nombre propio: la sesión del pasajero no se mezcla con la del taxista
 const app=firebase.initializeApp(CONFIG,'pasajero'),auth=app.auth(),db=app.firestore();auth.languageCode='es';
-const vista=v=>{for(const i of['acceso','verificar','pedir','estado'])$(i).hidden=i!==v};
+const vista=v=>{for(const i of['acceso','verificar','pedir','estado'])$(i).hidden=i!==v;if(v==='verificar'&&auth.currentUser)$('aquien').textContent=auth.currentUser.email};
 const decir=t=>$('aviso').textContent=t||'';
 const ERRORES={'auth/invalid-credential':'Correo o contraseña incorrectos.','auth/email-already-in-use':'Ese correo ya está registrado. Toca Entrar.',
  'auth/weak-password':'La contraseña necesita al menos 6 caracteres.','auth/invalid-email':'Revisa el correo.','auth/network-request-failed':'Sin conexión. Intenta otra vez.','auth/too-many-requests':'Espera unos minutos.'};
@@ -62,9 +68,16 @@ $('registrar').onclick=async()=>{const nombre=$('nombre').value.trim(),telefono=
 $('reenviar').onclick=()=>auth.currentUser.sendEmailVerification().then(()=>decir('Enviado.')).catch(fallo);
 $('listo').onclick=async()=>{try{await auth.currentUser.reload();if(!auth.currentUser.emailVerified)return decir('Todavía no aparece verificado.');
  await auth.currentUser.getIdToken(true);entrar(auth.currentUser)}catch(e){fallo(e)}};
+$('cuenta').onclick=()=>{$('menu').hidden=!$('menu').hidden;$('resultado').textContent='';$('datos').hidden=!perfil;
+ if(perfil){$('micorreo').textContent=auth.currentUser.email;$('edNombre').value=perfil.nombre;$('edTelefono').value=perfil.telefono}};
+$('volver').onclick=()=>$('menu').hidden=true;
+$('guardar').onclick=async()=>{const nombre=$('edNombre').value.trim(),telefono=$('edTelefono').value.replace(/\D/g,'');
+ if(!nombre||telefono.length<10)return $('resultado').textContent='Escribe tu nombre y un teléfono de 10 dígitos.';
+ $('resultado').textContent='Guardando...';
+ try{await db.doc('pasajeros/'+yo).update({nombre,telefono});Object.assign(perfil,{nombre,telefono});$('resultado').textContent='Datos guardados.'}catch(e){$('resultado').textContent='No se pudo guardar: '+e.message}};
 $('salir').onclick=async()=>{await auth.signOut();location.reload()};
 
-auth.onAuthStateChanged(async u=>{decir('');$('salir').hidden=!u;if(!u)return vista('acceso');yo=u.uid;if(!u.emailVerified)await u.reload().catch(()=>{});if(!auth.currentUser.emailVerified)return vista('verificar');entrar(auth.currentUser)});
+auth.onAuthStateChanged(async u=>{decir('');$('cuenta').hidden=!u;if(!u)return vista('acceso');yo=u.uid;if(!u.emailVerified)await u.reload().catch(()=>{});if(!auth.currentUser.emailVerified)return vista('verificar');entrar(auth.currentUser)});
 
 async function entrar(u){try{decir('');
  if(u.getIdToken)await u.getIdToken(true);// permiso al día tras verificar el correo
