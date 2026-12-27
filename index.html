@@ -84,7 +84,7 @@ button.tocado{animation:tocado .6s}
 <input id="nombre" placeholder="Nombre"><input id="telefono" type="tel" placeholder="Teléfono"><input id="placas" placeholder="Placas"><input id="taxi" placeholder="Número de taxi">
 <button id="registrar">Registrarme</button><p id="aviso" role="status"></p><button id="salir0" hidden>Salir</button></div>
 <div id="top" class="caja" hidden>
-<div id="cab"><img src="icon.png" alt=""><b>NAVIgation</b><small>v15</small><button id="avatar" aria-label="Mi cuenta">👤</button>
+<div id="cab"><img src="icon.png" alt=""><b>NAVIgation</b><small>v16</small><button id="avatar" aria-label="Mi cuenta">👤</button>
 <div id="drop" hidden><button id="verMenu">Ver perfil</button><button id="salir">Cerrar sesión</button></div></div>
 <label><input type="checkbox" id="visible"> Visible a compañeros</label>
 <label><input type="checkbox" id="libre" checked> Disponible</label>
@@ -390,7 +390,7 @@ function servicios(latir){
    e.innerHTML=`<b>${mia?'Tu servicio':'Piden taxi a '+metros(dist)}</b><br>${esc(d.nombre)}<br>Está en: ${esc(d.origenTexto)||'punto en el mapa'}<br>Va a: ${esc(d.destinoTexto)}${mia?`<br><a href="tel:${esc(d.telefono)}">Llamar ${esc(d.telefono)}</a>`:''}<br>`;
    const boton=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;e.append(b)};
    const ir=m=>{meta=m;$('hacia').textContent='Ir a: '+m.texto;$('elige').hidden=false};
-   if(mia){boton('Ir por pasajero',()=>ir({punto:d.origen,texto:d.nombre}));boton('Ir al destino',()=>ir({texto:d.destinoTexto}));
+   if(mia){boton('Ir por pasajero',()=>ir({punto:d.origen,texto:d.nombre}));boton('Ir al destino',()=>ir({punto:d.destino,texto:d.destinoTexto}));
     boton('Terminar',()=>cerrar(i,'terminada'));boton('Cancelar',()=>confirm('¿Cancelar este servicio?')&&cerrar(i,'cancelada'))}
    else{boton('Aceptar',()=>aceptar(i,d.viaje));boton('Ocultar',()=>{ocultas.add(i+d.viaje);revisar()})}
    $('sols').append(e)}

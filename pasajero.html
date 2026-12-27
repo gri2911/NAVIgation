@@ -14,6 +14,11 @@ button.tocado{animation:tocado .6s}
 #cuenta{position:fixed;top:14px;right:14px;width:46px;height:46px;margin:0;padding:0;border-radius:50%;background:#1d283b;border:2px solid #f2b83b;z-index:2001}
 #menu{position:fixed;inset:0;z-index:2000;background:#0d1420;padding:70px 18px 18px;overflow:auto}
 .spam{border:2px solid #f2b83b;border-radius:14px;padding:14px;background:#1d283b}.spam b{color:#f2b83b}
+.campo{display:flex;gap:8px;align-items:center}.campo input{flex:1;min-width:0}
+.campo button{width:auto;flex:none;padding:14px 10px;font-size:.85rem}
+#fijar{background:#22a565;color:#fff}#guia{color:#f2b83b;font-weight:700;margin:6px 0}
+#cuenta{background-size:cover;background-position:center}
+#fotoGrande{display:block;width:120px;height:120px;border-radius:50%;border:3px solid #f2b83b;object-fit:cover;margin-bottom:8px}
 </style></head><body>
 <h1>NAVIgation</h1>
 <div id="acceso">
@@ -24,13 +29,16 @@ button.tocado{animation:tocado .6s}
 <button id="registrar">Registrarme</button></div>
 <div id="verificar" hidden><p class="spam">📩 Te enviamos un correo a <span id="aquien"></span>. Ábrelo y toca el enlace.<br><b>¿No lo ves? Revisa la carpeta de Spam</b> (correo no deseado).</p>
 <button id="listo">Ya verifiqué mi correo</button><button id="reenviar" class="gris">Enviar otra vez</button></div>
-<div id="pedir" hidden><p>¿Dónde estás? Toca el mapa para ajustar el punto.</p><div id="mapa"></div>
+<div id="pedir" hidden><p id="guia" role="status"></p><div id="mapa"></div>
+<button id="fijar" hidden>✓ Elegir este punto</button>
 <button id="aqui" class="gris">◎ Usar mi ubicación</button>
-<input id="origen" placeholder="Calle, número o referencia"><input id="destino" placeholder="¿A dónde vas?">
+<div class="campo"><input id="origen" placeholder="¿Dónde estás?"><button id="mapaOrigen" class="gris">🗺️ Elegir en mapa</button></div>
+<div class="campo"><input id="destino" placeholder="¿A dónde vas?"><button id="mapaDestino" class="gris">🗺️ Elegir en mapa</button></div>
 <button id="solicitar">Solicitar taxi</button></div>
 <div id="estado" hidden><h2 id="titulo"></h2><div id="taxi"></div><p id="detalle"></p><button id="cancelar" class="gris">Cancelar</button></div>
 <p id="aviso" role="status"></p><button id="cuenta" aria-label="Mi cuenta" hidden>👤</button>
-<div id="menu" hidden><h2>Mi cuenta</h2><div id="datos" hidden><p id="micorreo"></p><label>Nombre<input id="edNombre"></label><label>Teléfono<input id="edTelefono" type="tel"></label>
+<div id="menu" hidden><h2>Mi cuenta</h2><div id="datos" hidden><img id="fotoGrande" alt="Mi foto" hidden><label>Foto de perfil<input id="foto" type="file" accept="image/*"></label><p id="micorreo"></p><label>Nombre<input id="edNombre"></label><label>Teléfono<input id="edTelefono" type="tel"></label>
+<label>Colonia<input id="edColonia"></label><label>Dirección de casa<input id="edCasa"></label><label>Teléfono de emergencia<input id="edEmergencia" type="tel"></label>
 <button id="guardar">Guardar cambios</button><p id="resultado" role="status"></p></div>
 <button id="salir" class="gris">Cerrar sesión</button><button id="volver" class="gris">Volver</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -69,12 +77,19 @@ $('reenviar').onclick=()=>auth.currentUser.sendEmailVerification().then(()=>deci
 $('listo').onclick=async()=>{try{await auth.currentUser.reload();if(!auth.currentUser.emailVerified)return decir('Todavía no aparece verificado.');
  await auth.currentUser.getIdToken(true);entrar(auth.currentUser)}catch(e){fallo(e)}};
 $('cuenta').onclick=()=>{$('menu').hidden=!$('menu').hidden;$('resultado').textContent='';$('datos').hidden=!perfil;
- if(perfil){$('micorreo').textContent=auth.currentUser.email;$('edNombre').value=perfil.nombre;$('edTelefono').value=perfil.telefono}};
+ if(perfil){$('micorreo').textContent=auth.currentUser.email;$('edNombre').value=perfil.nombre;$('edTelefono').value=perfil.telefono;for(const[k,i]of EXTRAS)$(i).value=perfil[k]||'';verFoto()}};
+const EXTRAS=[['colonia','edColonia'],['casa','edCasa'],['emergencia','edEmergencia']];
+function verFoto(){const f=perfil&&perfil.foto;if(!f)return;$('cuenta').textContent='';$('cuenta').style.backgroundImage=`url(${f})`;$('fotoGrande').src=f;$('fotoGrande').hidden=false}
+$('foto').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('resultado').textContent='Guardando foto...';
+ try{const i=await createImageBitmap(f),c=document.createElement('canvas'),l=Math.min(i.width,i.height);c.width=c.height=128;
+  c.getContext('2d').drawImage(i,(i.width-l)/2,(i.height-l)/2,l,l,0,0,128,128);const foto=c.toDataURL('image/jpeg',.7);
+  await db.doc('pasajeros/'+yo).update({foto});perfil.foto=foto;verFoto();$('resultado').textContent='Foto guardada.'}catch(x){$('resultado').textContent='No se pudo guardar la foto: '+x.message}};
 $('volver').onclick=()=>$('menu').hidden=true;
 $('guardar').onclick=async()=>{const nombre=$('edNombre').value.trim(),telefono=$('edTelefono').value.replace(/\D/g,'');
  if(!nombre||telefono.length<10)return $('resultado').textContent='Escribe tu nombre y un teléfono de 10 dígitos.';
  $('resultado').textContent='Guardando...';
- try{await db.doc('pasajeros/'+yo).update({nombre,telefono});Object.assign(perfil,{nombre,telefono});$('resultado').textContent='Datos guardados.'}catch(e){$('resultado').textContent='No se pudo guardar: '+e.message}};
+ const n={nombre,telefono};for(const[k,i]of EXTRAS)n[k]=$(i).value.trim();
+ try{await db.doc('pasajeros/'+yo).update(n);Object.assign(perfil,n);$('resultado').textContent='Datos guardados.'}catch(e){$('resultado').textContent='No se pudo guardar: '+e.message}};
 $('salir').onclick=async()=>{await auth.signOut();location.reload()};
 
 auth.onAuthStateChanged(async u=>{decir('');$('cuenta').hidden=!u;if(!u)return vista('acceso');yo=u.uid;if(!u.emailVerified)await u.reload().catch(()=>{});if(!auth.currentUser.emailVerified)return vista('verificar');entrar(auth.currentUser)});
@@ -86,6 +101,7 @@ async function entrar(u){try{decir('');
   const nombre=g.nombre||prompt('Tu nombre'),telefono=g.telefono||prompt('Tu teléfono');
   if(!nombre||!telefono)return decir('Faltan tus datos. Recarga la página.');
   perfil={nombre,telefono,email:u.email};await ref.set(perfil)}
+ verFoto();
  if(parar)parar();parar=db.doc('solicitudes/'+yo).onSnapshot(s=>mostrar(s.data({serverTimestamps:'estimate'})),fallo)}catch(e){fallo(e)}}
 
 function mostrar(d){clearTimeout(reloj);
@@ -95,18 +111,32 @@ function mostrar(d){clearTimeout(reloj);
   const queda=300000-(d.t?Date.now()-d.t.toMillis():0);reloj=setTimeout(async()=>{await cancelar();decir('No hubo taxi disponible. Intenta otra vez.')},Math.max(0,queda))}
  else{$('titulo').textContent='Va en camino tu taxi';$('taxi').textContent=d.taxiNum;$('detalle').textContent=d.taxiNombre+' · Placas '+d.placas}}
 
+let modo,meta,marcaMeta;
 function prepararMapa(){if(mapa)return mapa.invalidateSize();
  mapa=L.map('mapa').setView([23.6,-102.5],5);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(mapa);
- mapa.on('click',e=>marcar(e.latlng));ubicar()}
+ mapa.on('click',e=>{if(modo==='origen')marcar(e.latlng);else if(modo==='destino')marcarMeta(e.latlng)});elegir('origen');ubicar()}
 function marcar(p){punto={lat:p.lat,lng:p.lng};if(!marca)marca=L.circleMarker(punto,{radius:11,color:'#fff',weight:3,fillColor:'#1769e0',fillOpacity:1}).addTo(mapa);else marca.setLatLng(punto)}
+function marcarMeta(p){meta={lat:p.lat,lng:p.lng};if(!marcaMeta)marcaMeta=L.circleMarker(meta,{radius:11,color:'#fff',weight:3,fillColor:'#e5443a',fillOpacity:1}).addTo(mapa);else marcaMeta.setLatLng(meta)}
+function quitarMeta(){meta=null;if(marcaMeta)marcaMeta.remove();marcaMeta=null}
+function elegir(m){modo=m;$('fijar').hidden=!m;
+ $('guia').textContent=m==='origen'?'Toca el mapa donde estás (punto azul).':m==='destino'?'Ahora toca el mapa a dónde vas (punto rojo).':'Listo. Revisa y toca Solicitar taxi.'}
+async function direccion(p){try{const r=await(await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&accept-language=es&lat=${p.lat}&lon=${p.lng}`)).json();
+  return r.display_name.split(',').slice(0,3).join(',')}catch(x){return 'Punto elegido en el mapa'}}
+$('mapaOrigen').onclick=()=>{elegir('origen');$('mapa').scrollIntoView({behavior:'smooth'})};
+$('mapaDestino').onclick=()=>{elegir('destino');$('mapa').scrollIntoView({behavior:'smooth'})};
+$('destino').oninput=quitarMeta;// si lo escribe a mano, se quita el punto rojo
+$('fijar').onclick=async()=>{const m=modo,p=m==='origen'?punto:meta;
+ if(!p)return decir('Primero toca el mapa.');decir('');
+ elegir(m==='origen'&&!$('destino').value.trim()?'destino':null);
+ const t=await direccion(p);if(p===(m==='origen'?punto:meta))$(m).value=t};
 function ubicar(){navigator.geolocation.getCurrentPosition(p=>{marcar({lat:p.coords.latitude,lng:p.coords.longitude});mapa.setView(punto,16)},
  ()=>decir('No pude ver tu ubicación. Toca el mapa donde estás.'),{enableHighAccuracy:true,timeout:15000})}
 $('aqui').onclick=ubicar;
 
 $('solicitar').onclick=async()=>{const destino=$('destino').value.trim();
- if(!punto)return decir('Marca en el mapa dónde estás.');if(!destino)return decir('Escribe a dónde vas.');
+ if(!punto)return decir('Marca en el mapa dónde estás.');if(!destino)return decir('Escribe a dónde vas o elígelo en el mapa.');
  try{await db.doc('solicitudes/'+yo).set({pasajero:yo,nombre:perfil.nombre,telefono:perfil.telefono,origen:punto,origenTexto:$('origen').value.trim(),
-  destinoTexto:destino,estado:'buscando',viaje:String(Date.now()),candidatos:{},t:firebase.firestore.FieldValue.serverTimestamp()})}catch(e){fallo(e)}};
+  destinoTexto:destino,...(meta?{destino:meta}:{}),estado:'buscando',viaje:String(Date.now()),candidatos:{},t:firebase.firestore.FieldValue.serverTimestamp()})}catch(e){fallo(e)}};
 const cancelar=()=>db.doc('solicitudes/'+yo).update({estado:'cancelada'}).catch(fallo);
 $('cancelar').onclick=()=>confirm('¿Cancelar tu solicitud?')&&cancelar();
 </script></body></html>
