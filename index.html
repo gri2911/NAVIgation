@@ -14,7 +14,40 @@ input,select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid
 #ptt{width:104px;height:104px;border-radius:50%;border:6px solid #fff;touch-action:none;user-select:none}
 #ptt.on{background:#e5372b;color:#fff}[hidden]{display:none!important}
 .fila{border-bottom:1px solid #445;padding:10px 0}
-</style></head><body>
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--fondo:#0d1420;--panel:#141d2d;--campo:#1d283b;--linea:#2c3a52;--oro:#f2b83b;--texto:#f4f1ea}
+html,body{background:var(--fondo);color:var(--texto);font-family:Barlow,system-ui,sans-serif}
+.caja{background:rgba(20,29,45,.96)}
+h1{font-size:2.4rem;color:var(--oro);margin:24px 0 18px}h2{font-size:1.15rem;color:var(--oro);border-bottom:1px solid var(--linea);padding-bottom:6px}
+input,select{font:inherit;background:var(--campo);color:var(--texto);border:1px solid var(--linea);border-radius:12px;padding:12px 14px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--oro);outline-offset:2px}
+button{font:700 1rem Barlow,system-ui,sans-serif;background:var(--oro);color:#1a1303;border-radius:12px;padding:12px 16px}
+button:active{filter:brightness(.85)}
+#login button,#perfil button{width:100%;margin-top:8px}
+#salir,#salir0,#cerrar,#cerrarMenu,#centrar,#verMenu{background:var(--campo);color:var(--texto);border:1px solid var(--linea)}
+#top{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 12px;border-radius:0 0 22px 22px;box-shadow:0 6px 20px #0007}
+#top label{grid-column:span 3;display:flex;align-items:center;gap:8px}
+#top button{grid-column:span 2;margin:0;padding:10px 6px}
+#verAdmin[hidden]~#verMenu,#verAdmin[hidden]~#salir{grid-column:span 3}
+#top #destino{grid-column:span 6;margin:0;min-width:0}
+#top #ruta,#top #gmaps{grid-column:span 3}
+input[type=checkbox]{appearance:none;width:42px;height:24px;padding:0;margin:0;border-radius:20px;background:radial-gradient(circle at 12px 50%,#fff 8px,#0000 9px) var(--linea);vertical-align:middle}
+input[type=checkbox]:checked{background:radial-gradient(circle at 30px 50%,#fff 8px,#0000 9px) #22a565}
+input[type=range]{accent-color:var(--oro);padding:0;vertical-align:middle}
+#bot{border-radius:26px 26px 0 0;box-shadow:0 -6px 20px #0007;padding-top:12px}
+#canal{min-width:75%;max-width:100%;margin-bottom:12px}
+#ptt{width:118px;height:118px;border:4px solid var(--panel);box-shadow:0 0 0 3px var(--oro),0 8px 24px #f2b83b55;font-size:1.05rem;line-height:1.15}
+#ptt.on{background:#e5443a;box-shadow:0 0 0 3px #e5443a,0 0 0 12px #e5443a44}
+.fila{background:var(--campo);border:0;border-radius:14px;padding:14px;margin:10px 0}
+.fila audio{width:100%;margin-top:8px}
+#bot{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 14px calc(8px + env(safe-area-inset-bottom,0px))}
+#para{flex:1;min-width:0;text-align:left;font-size:.9rem}
+#canal{display:block;width:100%;min-width:0;margin:4px 0 0}
+#ptt{width:88px;height:88px;flex:none;padding:6px;margin:4px;font-size:.95rem}
+#estado{width:100%;font-size:.9rem}#estado:empty{display:none}
+</style>
+</head><body>
 <div id="mapa"></div>
 <div id="login" class="caja"><h1>NAVIgation</h1>
 <input id="email" type="email" placeholder="Correo"><input id="clave" type="password" placeholder="Contraseña (mínimo 6)">
@@ -26,7 +59,7 @@ input,select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid
 <label><input type="checkbox" id="libre" checked> Disponible</label>
 <button id="verAdmin" hidden>Taxistas</button><button id="verMenu">Menú</button><button id="salir">Salir</button>
 <input id="destino" placeholder="Destino" style="flex:1;min-width:120px"><button id="ruta">Ruta</button><button id="gmaps">Google Maps</button></div>
-<div id="bot" class="caja" hidden><select id="canal"></select><br><button id="ptt">Mantén para hablar</button><div id="estado" role="status"></div></div>
+<div id="bot" class="caja" hidden><label id="para">Hablar con<select id="canal"><option value="todos">Todos a la vez</option></select></label><button id="ptt">Mantén y habla</button><div id="estado" role="status"></div></div>
 <div id="menu" class="caja" hidden><button id="cerrarMenu">Volver al mapa</button>
 <h2>Mi perfil</h2><div id="perfil" style="white-space:pre-line"></div>
 <h2>Ajustes</h2>
@@ -91,23 +124,25 @@ function publicar(){const v=$('visible').checked,r=db.doc('ubicaciones/'+yo);
 
 function pintar(){
  const ids=Object.keys(gente).filter(i=>i!==yo&&enLinea(gente[i])),sel=$('canal').value;
- $('canal').innerHTML='<option value="todos">Toda la flotilla</option>'+ids.map(i=>`<option value="${i}">Taxi ${esc(gente[i].taxi)} - ${esc(gente[i].nombre)} (${gente[i].libre?'libre':'ocupado'})</option>`).join('');
+ $('canal').innerHTML='<option value="todos">Todos a la vez</option>'+(ids.length?'':'<option disabled>Sin compañeros conectados</option>')+ids.map(i=>`<option value="${i}">Taxi ${esc(gente[i].taxi)} - ${esc(gente[i].nombre)} (${gente[i].libre?'libre':'ocupado'})</option>`).join('');
  if(ids.includes(sel))$('canal').value=sel;else if(sel&&sel!=='todos')$('estado').textContent='Se desconectó. Canal: toda la flotilla.';
  for(const i in marcas){marcas[i].remove();delete marcas[i]}
  const puntos={...ubic};if(pos)puntos[yo]=pos;
  for(const i in puntos){if(i!==yo&&!ids.includes(i))continue;
   const g=gente[i]||{},color=i===yo?'#1769e0':g.libre?'#1a9b50':'#e5372b';
-  marcas[i]=L.circleMarker(puntos[i],{radius:11,color:'#fff',fillColor:color,fillOpacity:1}).addTo(mapa)
-   .bindTooltip(i===yo?'Yo':'Taxi '+esc(g.taxi),{permanent:true,direction:'top'})
+  const h=i===hablando;
+  marcas[i]=L.circleMarker(puntos[i],{radius:h?20:11,color:h?'#e5372b':'#fff',weight:h?7:3,fillColor:h?'#f2b83b':color,fillOpacity:1}).addTo(mapa)
+   .bindTooltip((h?'🎙️ Hablando: ':'')+(i===yo?'Yo':'Taxi '+esc(g.taxi)),{permanent:true,direction:'top'})
    .on('click',()=>{if(i!==yo)$('canal').value=i})}
 }
 
 // Radio
-const cola=[],audio=new Audio();let sonando=false;
+const cola=[],audio=new Audio();let sonando=false,hablando,apagar;
 function tocar(){if(sonando||!cola.length)return;sonando=true;const m=cola.shift();
- $('estado').textContent='Habla: '+m.nombre;audio.src=m.audio;
+ $('estado').textContent='Habla: '+m.nombre+(gente[m.de]?' - '+gente[m.de].nombre:'');
+ clearTimeout(apagar);hablando=m.de;pintar();audio.src=m.audio;
  audio.play().catch(()=>{sonando=false;cola.unshift(m);$('estado').textContent='Toca el botón de hablar para activar el audio.'})}
-audio.onended=audio.onerror=()=>{sonando=false;$('estado').textContent='';tocar()};
+audio.onended=audio.onerror=()=>{sonando=false;$('estado').textContent='';apagar=setTimeout(()=>{hablando=null;pintar()},6000);tocar()};
 function escuchar(c){let primero=true;
  subs.push(db.collection(`canales/${c}/voz`).orderBy('t','desc').limit(5).onSnapshot(s=>{
   if(!primero)s.docChanges().reverse().forEach(x=>{const m=x.doc.data();if(x.type==='added'&&m.de!==yo){cola.push(m);tocar()}});
@@ -174,7 +209,7 @@ function verRegistros(){let s;
  const dibujar=()=>{if(!s)return;$('lista').innerHTML='';
   let pendientes=0;
   s.forEach(x=>{const d=x.data(),e=document.createElement('div'),g=gente[x.id];e.className='fila';
-   e.innerHTML=`<b>Taxi ${esc(d.taxi)} - ${esc(d.nombre)}</b><br>Placas ${esc(d.placas)}<br>${esc(d.telefono)}<br>${esc(d.email)}<br>${g&&enLinea(g)?(g.libre?'En línea, disponible':'En línea, ocupado'):'Desconectado'}<br><button>${d.aprobado?'Bloquear':'Autorizar'}</button>`;
+   e.innerHTML=`<b>Taxi ${esc(d.taxi)} - ${esc(d.nombre)}</b><br>Placas ${esc(d.placas)}<br>${esc(d.telefono)}<br>${esc(d.email)}<br>${g&&enLinea(g)?(g.libre?'En línea, disponible':'En línea, ocupado'):'Desconectado'}<br><button>${d.aprobado?'Suspender':'Autorizar'}</button>`;
    if(d.porRevisar){pendientes++;const c=document.createElement('div');c.style.whiteSpace='pre-line';
     c.textContent='Cambios por revisar:\n'+Object.keys(d.anterior).filter(k=>d.anterior[k]!==d[k]).map(k=>k+': antes '+d.anterior[k]+', ahora '+d[k]).join('\n')+'\n';
     for(const [texto,ok] of[['Aceptar cambios',true],['Rechazar cambios',false]]){const b=document.createElement('button');b.textContent=texto;b.style.marginRight='6px';
@@ -182,6 +217,11 @@ function verRegistros(){let s;
     e.append(c)}
    e.querySelector('button').onclick=async()=>{await x.ref.update({aprobado:!d.aprobado}).catch(fallo);
     if(d.aprobado){db.doc('publico/'+x.id).delete();db.doc('ubicaciones/'+x.id).delete()}};
+   if(x.id===yo)e.querySelector('button').remove();
+   else{const q=document.createElement('button');q.textContent='Eliminar';q.style.marginLeft='8px';
+    q.onclick=async()=>{if(!confirm('¿Eliminar a '+d.nombre+' de la flotilla?'))return;
+     try{await x.ref.delete();await db.doc('publico/'+x.id).delete();await db.doc('ubicaciones/'+x.id).delete()}catch(z){fallo(z)}};
+    e.append(q)}
    if(d.porRevisar)$('lista').prepend(e);else $('lista').append(e)});
   $('verAdmin').textContent=pendientes?`Taxistas (${pendientes})`:'Taxistas'};
  subs.push(db.collection('users').onSnapshot(x=>{s=x;dibujar()},fallo));
