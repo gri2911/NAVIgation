@@ -19,6 +19,8 @@ button.tocado{animation:tocado .6s}
 #fijar{background:#22a565;color:#fff}#guia{color:#f2b83b;font-weight:700;margin:6px 0}
 #cuenta{background-size:cover;background-position:center}
 #fotoGrande{display:block;width:120px;height:120px;border-radius:50%;border:3px solid #f2b83b;object-fit:cover;margin-bottom:8px}
+#llego{background:#22a565;color:#fff;border-radius:16px;padding:18px;font-size:1.5rem;font-weight:700;text-align:center;animation:pulso 1s ease-in-out 5}
+@keyframes pulso{50%{transform:scale(1.04);box-shadow:0 0 0 8px #22a56566}}
 </style></head><body>
 <h1>NAVIgation</h1>
 <div id="acceso">
@@ -35,7 +37,7 @@ button.tocado{animation:tocado .6s}
 <div class="campo"><input id="origen" placeholder="¿Dónde estás?"><button id="mapaOrigen" class="gris">🗺️ Elegir en mapa</button></div>
 <div class="campo"><input id="destino" placeholder="¿A dónde vas?"><button id="mapaDestino" class="gris">🗺️ Elegir en mapa</button></div>
 <button id="solicitar">Solicitar taxi</button></div>
-<div id="estado" hidden><h2 id="titulo"></h2><div id="taxi"></div><p id="detalle"></p><button id="cancelar" class="gris">Cancelar</button></div>
+<div id="estado" hidden><div id="llego" role="alert" hidden></div><h2 id="titulo"></h2><div id="taxi"></div><p id="detalle"></p><button id="cancelar" class="gris">Cancelar</button></div>
 <p id="aviso" role="status"></p><button id="cuenta" aria-label="Mi cuenta" hidden>👤</button>
 <div id="menu" hidden><h2>Mi cuenta</h2><div id="datos" hidden><img id="fotoGrande" alt="Mi foto" hidden><label>Foto de perfil<input id="foto" type="file" accept="image/*"></label><p id="micorreo"></p><label>Nombre<input id="edNombre"></label><label>Teléfono<input id="edTelefono" type="tel"></label>
 <label>Colonia<input id="edColonia"></label><label>Dirección de casa<input id="edCasa"></label><label>Teléfono de emergencia<input id="edEmergencia" type="tel"></label>
@@ -104,7 +106,14 @@ async function entrar(u){try{decir('');
  verFoto();
  if(parar)parar();parar=db.doc('solicitudes/'+yo).onSnapshot(s=>mostrar(s.data({serverTimestamps:'estimate'})),fallo)}catch(e){fallo(e)}}
 
-function mostrar(d){clearTimeout(reloj);
+// Aviso de llegada del operador: letrero, sonido y vibración (una sola vez por aviso)
+let audio,avisado='';
+document.addEventListener('click',()=>{try{audio=audio||new AudioContext();audio.resume()}catch(x){}});
+function avisar(d){const t=d&&d.estado==='aceptada'&&{llegando:'📍 Ya voy llegando a tu domicilio',afuera:`🚕 Tu unidad ${d&&d.taxiNum} ya está afuera`}[d.aviso];
+ $('llego').hidden=!t;if(!t)return;$('llego').textContent=t;if(avisado===d.viaje+d.aviso)return;avisado=d.viaje+d.aviso;
+ try{navigator.vibrate&&navigator.vibrate([500,200,500,200,500]);audio=audio||new AudioContext();
+  for(const s of[0,.4,.8]){const o=audio.createOscillator();o.frequency.value=880;o.connect(audio.destination);o.start(audio.currentTime+s);o.stop(audio.currentTime+s+.25)}}catch(x){}}
+function mostrar(d){clearTimeout(reloj);avisar(d);
  if(!d||d.estado==='terminada'||d.estado==='cancelada'){vista('pedir');if(d&&d.estado==='cancelada')decir('El servicio se canceló.');prepararMapa();return}
  decir('');vista('estado');
  if(d.estado==='buscando'){$('titulo').textContent='Buscando el taxi más cercano...';$('taxi').textContent='';$('detalle').textContent='Deja esta página abierta.';

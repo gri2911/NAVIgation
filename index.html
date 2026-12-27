@@ -14,6 +14,8 @@ input,select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid
 #ptt{width:104px;height:104px;border-radius:50%;border:6px solid #fff;touch-action:none;user-select:none}
 #ptt.on{background:#e5372b;color:#fff}[hidden]{display:none!important}
 .fila{border-bottom:1px solid #445;padding:10px 0}
+#anulado{position:fixed;left:14px;right:14px;top:30%;z-index:3000;background:#e5443a;color:#fff;border-radius:18px;padding:20px;text-align:center;font-size:1.35rem;font-weight:700;box-shadow:0 10px 40px #000a}
+#anulado button{display:block;width:100%;margin-top:14px;background:#fff;color:#111}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&display=swap">
 <style>
 :root{color-scheme:dark;--fondo:#0d1420;--panel:#141d2d;--campo:#1d283b;--linea:#2c3a52;--oro:#f2b83b;--texto:#f4f1ea}
@@ -90,11 +92,11 @@ button.tocado{animation:tocado .6s}
 <input id="nombre" placeholder="Nombre"><input id="telefono" type="tel" placeholder="Teléfono"><input id="placas" placeholder="Placas"><input id="taxi" placeholder="Número de taxi">
 <button id="registrar">Registrarme</button><p id="aviso" role="status"></p><button id="salir0" hidden>Salir</button></div>
 <div id="top" class="caja" hidden>
-<div id="cab"><img src="icon.png" alt=""><b>NAVIgation</b><small>v19</small><button id="avatar" aria-label="Mi cuenta">👤</button>
+<div id="cab"><img src="icon.png" alt=""><b>NAVIgation</b><small>v26</small><button id="avatar" aria-label="Mi cuenta">👤</button>
 <div id="drop" hidden><button id="verMenu">Ver perfil</button><button id="salir">Cerrar sesión</button></div></div>
 <label><input type="checkbox" id="visible"> Visible a compañeros</label>
 <label><input type="checkbox" id="libre" checked> Disponible</label>
-<button id="verAdmin" hidden>Taxistas</button>
+<button id="verAdmin" hidden>Operadores</button>
 <input id="destino" placeholder="Destino o elige compañero" style="flex:1;min-width:120px"><button id="ruta">Ir</button></div>
 <div id="sols"></div>
 <div id="elige" class="caja" hidden><b id="hacia"></b><button id="enApp">Navegar en la app</button><button id="gmaps">Abrir en Google Maps</button><button id="cancelar">Cancelar</button></div>
@@ -371,7 +373,14 @@ function servicios(latir){
  const ref=i=>db.doc('solicitudes/'+i),edad=d=>d.t?Date.now()-d.t.toMillis():0;
  const leer=(s,donde)=>s.forEach(x=>donde[x.id]=x.data({serverTimestamps:'estimate'}));
  subs.push(db.collection('solicitudes').where('estado','==','buscando').onSnapshot(s=>{abiertas={};leer(s,abiertas);revisar()},fallo));
- subs.push(db.collection('solicitudes').where('taxi','==',yo).onSnapshot(s=>{mias={};leer(s,mias);revisar()},fallo));
+ const propios=new Set();// servicios que cerró el propio operador
+ subs.push(db.collection('solicitudes').where('taxi','==',yo).onSnapshot(s=>{const antes=mias;mias={};leer(s,mias);
+  for(const i in mias){const a=antes[i],n=mias[i];if(a&&a.estado==='aceptada'&&n.estado==='cancelada'&&!propios.has(i+n.viaje))anulado(n.nombre)}
+  revisar()},fallo));
+ function anulado(nombre){const c=document.createElement('div'),b=document.createElement('button');c.id='anulado';c.setAttribute('role','alert');
+  c.textContent='❌ Servicio cancelado por el pasajero'+(nombre?' ('+nombre+')':'');b.textContent='Entendido';b.onclick=()=>c.remove();c.append(b);
+  document.getElementById('anulado')?.remove();document.body.append(c);sonar();setTimeout(sonar,900);
+  $('elige').hidden=true;if(viaje)terminar();$('libre').checked=true;latir()}
  setInterval(revisar,2000);
  function revisar(){
   const lista=[];
@@ -402,6 +411,8 @@ function servicios(latir){
    const boton=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;e.append(b)};
    const ir=m=>{meta=m;$('hacia').textContent='Ir a: '+m.texto;$('elige').hidden=false};
    if(mia){boton('Ir por pasajero',()=>ir({punto:d.origen,texto:d.nombre}));boton('Ir al destino',()=>ir({punto:d.destino,texto:d.destinoTexto}));
+    for(const[t,v]of[['🏠 En domicilio','afuera']])boton(t,async e=>{const b=e.currentTarget;
+     try{await ref(i).update({aviso:v});b.textContent='✓ Aviso enviado';setTimeout(()=>b.textContent=t,3000)}catch(x){alert('No se pudo enviar el aviso: '+x.message)}});
     boton('Terminar',()=>cerrar(i,'terminada'));boton('Cancelar',()=>confirm('¿Cancelar este servicio?')&&cerrar(i,'cancelada'))}
    else{boton('Aceptar',()=>aceptar(i,d.viaje));boton('Ocultar',()=>{ocultas.add(i+d.viaje);revisar()})}
    $('sols').append(e)}
@@ -413,7 +424,7 @@ function servicios(latir){
     if(!d||d.estado!=='buscando'||d.viaje!==viaje)throw new Error('Ese servicio ya no está disponible.');
     t.update(ref(i),{estado:'aceptada',taxi:yo,taxiNum:String(miDoc.taxi),taxiNombre:String(miDoc.nombre),placas:String(miDoc.placas||'')})});
    $('libre').checked=false;latir()}catch(x){fallo(x)}}
- async function cerrar(i,estado){try{await ref(i).update({estado});$('libre').checked=true;latir();if(viaje)terminar()}catch(x){fallo(x)}}
+ async function cerrar(i,estado){if(mias[i])propios.add(i+mias[i].viaje);try{await ref(i).update({estado});$('libre').checked=true;latir();if(viaje)terminar()}catch(x){fallo(x)}}
  // la tarjeta va debajo del panel que esté a la vista
  const abajo=new ResizeObserver(()=>document.body.style.setProperty('--abajo',$('bot').offsetHeight+22+'px'));abajo.observe($('bot'));
   const medir=new ResizeObserver(()=>document.body.style.setProperty('--arriba',(($('nav').hidden?$('top'):$('nav')).offsetHeight+8)+'px'));medir.observe($('top'));medir.observe($('nav'));
@@ -438,7 +449,7 @@ function verRegistros(){let s;
      try{await x.ref.delete();await db.doc('publico/'+x.id).delete();await db.doc('ubicaciones/'+x.id).delete();await db.doc('rastreo/'+x.id).delete()}catch(z){fallo(z)}};
     e.append(q)}
    if(d.porRevisar)$('lista').prepend(e);else $('lista').append(e)});
-  $('verAdmin').textContent=pendientes?`Taxistas (${pendientes})`:'Taxistas'};
+  $('verAdmin').textContent=pendientes?`Operadores (${pendientes})`:'Operadores'};
  subs.push(db.collection('users').onSnapshot(x=>{s=x;dibujar()},fallo));
  $('verAdmin').onclick=()=>{$('admin').hidden=false;dibujar()};$('cerrar').onclick=()=>$('admin').hidden=true;
 }
