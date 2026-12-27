@@ -92,7 +92,7 @@ button.tocado{animation:tocado .6s}
 <input id="nombre" placeholder="Nombre"><input id="telefono" type="tel" placeholder="Teléfono"><input id="placas" placeholder="Placas"><input id="taxi" placeholder="Número de taxi">
 <button id="registrar">Registrarme</button><p id="aviso" role="status"></p><button id="salir0" hidden>Salir</button></div>
 <div id="top" class="caja" hidden>
-<div id="cab"><img src="icon.png" alt=""><b>NAVIgation</b><small>v26</small><button id="avatar" aria-label="Mi cuenta">👤</button>
+<div id="cab"><img src="icon.png" alt=""><b>NAVIgation</b><small>v28</small><button id="avatar" aria-label="Mi cuenta">👤</button>
 <div id="drop" hidden><button id="verMenu">Ver perfil</button><button id="salir">Cerrar sesión</button></div></div>
 <label><input type="checkbox" id="visible"> Visible a compañeros</label>
 <label><input type="checkbox" id="libre" checked> Disponible</label>
@@ -112,7 +112,7 @@ button.tocado{animation:tocado .6s}
 <label><input type="checkbox" id="pantalla"> Mantener pantalla encendida</label><br>
 <button id="centrar">Centrar mapa en mí</button>
 <h2>Historial de mensajes</h2><div id="historial"></div></div>
-<div id="admin" class="caja" hidden><button id="cerrar">Volver al mapa</button><div id="lista"></div></div>
+<div id="admin" class="caja" hidden><button id="cerrar">Volver al mapa</button><div id="cancelados"></div><div id="clientes"></div><div id="lista"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-auth-compat.js"></script>
@@ -170,7 +170,7 @@ async function iniciar(d){
   if(h!=null&&!isNaN(h)&&p.coords.speed>1)rumbo=h;else if(antes&&mapa.distance(antes,pos)>8)rumbo=calcRumbo(antes,pos);
   if(primera)mapa.setView(pos,14);else if(siguiendo)mapa.panTo(pos);publicar();pintar();avanzar()},fallo,{enableHighAccuracy:true});
  escuchar('todos');escuchar(yo);
- if(admin)verRegistros();
+ if(admin){verRegistros();verCancelaciones()}
  menu(d,latir);
  servicios(latir);
  verFoto();
@@ -424,11 +424,39 @@ function servicios(latir){
     if(!d||d.estado!=='buscando'||d.viaje!==viaje)throw new Error('Ese servicio ya no está disponible.');
     t.update(ref(i),{estado:'aceptada',taxi:yo,taxiNum:String(miDoc.taxi),taxiNombre:String(miDoc.nombre),placas:String(miDoc.placas||'')})});
    $('libre').checked=false;latir()}catch(x){fallo(x)}}
- async function cerrar(i,estado){if(mias[i])propios.add(i+mias[i].viaje);try{await ref(i).update({estado});$('libre').checked=true;latir();if(viaje)terminar()}catch(x){fallo(x)}}
+ async function cerrar(i,estado){const s=mias[i];if(s)propios.add(i+s.viaje);try{await ref(i).update({estado});
+  // Las cancelaciones del operador quedan anotadas para el administrador
+  if(estado==='cancelada')db.collection('cancelaciones').add({uid:yo,taxi:String(miDoc.taxi),nombre:String(miDoc.nombre),cliente:String(s&&s.nombre||''),t:firebase.firestore.FieldValue.serverTimestamp()}).catch(fallo);$('libre').checked=true;latir();if(viaje)terminar()}catch(x){fallo(x)}}
  // la tarjeta va debajo del panel que esté a la vista
  const abajo=new ResizeObserver(()=>document.body.style.setProperty('--abajo',$('bot').offsetHeight+22+'px'));abajo.observe($('bot'));
   const medir=new ResizeObserver(()=>document.body.style.setProperty('--arriba',(($('nav').hidden?$('top'):$('nav')).offsetHeight+8)+'px'));medir.observe($('top'));medir.observe($('nav'));
 }
+
+// Historial de cancelaciones (solo administrador)
+function verCancelaciones(){let primera=true,pas=[],castigos={};
+ const pintarClientes=()=>{const caja=$('clientes'),g={};for(const c of pas){const o=g[c.uid]=g[c.uid]||{c,n:0,camino:0};o.n++;if(c.enCamino)o.camino++}
+  for(const u in castigos)if(!g[u])g[u]={c:castigos[u],n:0,camino:0};
+  caja.innerHTML='<h3>Pasajeros que cancelan</h3>'+(Object.keys(g).length?'':'<p>Ninguno.</p>');
+  for(const[u,o]of Object.entries(g).sort((a,b)=>b[1].n-a[1].n)){const e=document.createElement('div'),h=castigos[u]&&castigos[u].hasta.toDate(),activo=h>new Date();e.className='fila';
+   e.innerHTML=`<b>${o.n>=3?'⚠️ ':''}${esc(o.c.nombre)}</b><br>${esc(o.c.email)}<br>Tel. ${esc(o.c.telefono)}<br>Canceló ${o.n} (${o.camino} con taxi en camino)${activo?'<br><b>Suspendido hasta '+esc(h.toLocaleString('es-MX',{dateStyle:'short',timeStyle:'short'}))+'</b>':''}<br>`;
+   const boton=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.style.marginRight='6px';b.onclick=()=>confirm(t+': '+o.c.nombre+'?')&&f().catch(fallo);e.append(b)},ref=db.doc('suspendidos/'+u);
+   if(activo)boton('Reactivar',()=>ref.delete());
+   else for(const[t,dias]of[['Suspender 1 día',1],['Suspender 7 días',7]])boton(t,()=>ref.set({nombre:o.c.nombre||'',email:o.c.email||'',telefono:o.c.telefono||'',hasta:firebase.firestore.Timestamp.fromMillis(Date.now()+dias*86400000)}));
+   caja.append(e)}};
+ subs.push(db.collection('suspendidos').onSnapshot(s=>{castigos={};s.forEach(x=>castigos[x.id]=x.data());pintarClientes()},fallo));
+ const texto=c=>`Unidad ${c.taxi} (${c.nombre})`,fecha=c=>c.t?c.t.toDate().toLocaleString('es-MX',{dateStyle:'short',timeStyle:'short'}):'';
+ subs.push(db.collection('cancelaciones').orderBy('t','desc').limit(200).onSnapshot(s=>{const datos=s.docs.map(x=>x.data({serverTimestamps:'estimate'})),todas=datos.filter(c=>c.tipo!=='pasajero');
+  pas=datos.filter(c=>c.tipo==='pasajero');pintarClientes();
+  if(!primera)for(const x of s.docChanges()){const c=x.doc.data();if(x.type!=='added'||c.uid===yo||c.tipo==='pasajero')continue;
+   const a=document.createElement('div'),b=document.createElement('button');a.id='anulado';a.setAttribute('role','alert');
+   a.textContent='❌ Servicio cancelado por '+texto(c);b.textContent='Entendido';b.onclick=()=>a.remove();a.append(b);
+   document.getElementById('anulado')?.remove();document.body.append(a);
+   try{navigator.vibrate&&navigator.vibrate([400,200,400]);const au=new AudioContext(),o=au.createOscillator();o.frequency.value=660;o.connect(au.destination);o.start();o.stop(au.currentTime+.7);o.onended=()=>au.close()}catch(z){}}
+  primera=false;
+  const cuenta={};for(const c of todas){(cuenta[c.uid]=cuenta[c.uid]||{c,n:0}).n++}
+  $('cancelados').innerHTML='<h3>Cancelaciones</h3>'+(todas.length?
+   '<b>Quién cancela más</b><br>'+Object.values(cuenta).sort((a,b)=>b.n-a.n).map(o=>esc(texto(o.c))+': '+o.n).join('<br>')+
+   '<p><b>Las más recientes</b><br>'+todas.slice(0,10).map(c=>esc(fecha(c)+' · '+texto(c)+(c.cliente?' · cliente '+c.cliente:''))).join('<br>')+'</p>':'<p>Sin cancelaciones.</p>')},fallo))}
 
 // Administrador
 function verRegistros(){let s;

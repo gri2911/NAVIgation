@@ -144,8 +144,13 @@ $('aqui').onclick=ubicar;
 
 $('solicitar').onclick=async()=>{const destino=$('destino').value.trim();
  if(!punto)return decir('Marca en el mapa dónde estás.');if(!destino)return decir('Escribe a dónde vas o elígelo en el mapa.');
+ if(await suspendido())return;
  try{await db.doc('solicitudes/'+yo).set({pasajero:yo,nombre:perfil.nombre,telefono:perfil.telefono,origen:punto,origenTexto:$('origen').value.trim(),
   destinoTexto:destino,...(meta?{destino:meta}:{}),estado:'buscando',viaje:String(Date.now()),candidatos:{},t:firebase.firestore.FieldValue.serverTimestamp()})}catch(e){fallo(e)}};
 const cancelar=()=>db.doc('solicitudes/'+yo).update({estado:'cancelada'}).catch(fallo);
-$('cancelar').onclick=()=>confirm('¿Cancelar tu solicitud?')&&cancelar();
+$('cancelar').onclick=async()=>{if(!confirm('¿Cancelar tu solicitud?'))return;
+ const enCamino=$('titulo').textContent==='Va en camino tu taxi';await cancelar();
+ db.collection('cancelaciones').add({uid:yo,tipo:'pasajero',nombre:perfil.nombre,telefono:perfil.telefono,email:auth.currentUser.email,enCamino,t:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{})};
+async function suspendido(){try{const x=(await db.doc('suspendidos/'+yo).get()).data();
+ if(x&&x.hasta.toDate()>new Date()){decir('No hay unidades disponibles en este momento.');return true}}catch(e){}return false}
 </script></body></html>
