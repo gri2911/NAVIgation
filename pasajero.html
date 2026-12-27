@@ -13,10 +13,10 @@ button.gris{background:#1d283b;color:#f4f1ea}#mapa{height:38vh;border-radius:14p
 <div id="acceso">
 <input id="email" type="email" placeholder="Correo"><input id="clave" type="password" placeholder="Contraseña (mínimo 6)">
 <button id="entrar">Entrar</button><button id="olvide" class="gris">Olvidé mi contraseña</button>
-<p>¿Primera vez? Llena también esto:</p>
+<p>¿Primera vez como cliente? Llena también esto. Si eres chofer, usa tu mismo correo y contraseña.</p>
 <input id="nombre" placeholder="Nombre"><input id="telefono" type="tel" placeholder="Teléfono (10 dígitos)">
 <button id="registrar">Registrarme</button></div>
-<div id="verificar" hidden><p>Te enviamos un correo. Abre el enlace (revisa también Spam) y regresa aquí.</p>
+<div id="verificar" hidden><p>Verifica tu correo. Si no te ha llegado, toca "Enviar otra vez". Abre el enlace (revisa también Spam) y regresa aquí.</p>
 <button id="listo">Ya verifiqué mi correo</button><button id="reenviar" class="gris">Enviar otra vez</button></div>
 <div id="pedir" hidden><p>¿Dónde estás? Toca el mapa para ajustar el punto.</p><div id="mapa"></div>
 <button id="aqui" class="gris">◎ Usar mi ubicación</button>
@@ -45,7 +45,12 @@ $('olvide').onclick=()=>auth.sendPasswordResetEmail($('email').value.trim()).the
 $('registrar').onclick=async()=>{const nombre=$('nombre').value.trim(),telefono=$('telefono').value.replace(/\D/g,'');
  if(!nombre||telefono.length<10)return decir('Escribe tu nombre y un teléfono de 10 dígitos.');
  localStorage.pasajero=JSON.stringify({nombre,telefono});
- try{const c=await auth.createUserWithEmailAndPassword($('email').value.trim(),$('clave').value);await c.user.sendEmailVerification()}catch(e){fallo(e)}};
+ const email=$('email').value.trim(),clave=$('clave').value;
+ try{const c=await auth.createUserWithEmailAndPassword(email,clave);await c.user.sendEmailVerification()}
+ catch(e){if(e.code!=='auth/email-already-in-use')return fallo(e);
+  // Ya tiene cuenta (por ejemplo, de chofer): se usa la misma para pedir taxi
+  try{const c=await auth.signInWithEmailAndPassword(email,clave);if(!c.user.emailVerified)await c.user.sendEmailVerification()}
+  catch(x){if(x.code==='auth/too-many-requests')return fallo(x);decir('Ese correo ya tiene cuenta. Usa esa misma contraseña o toca "Olvidé mi contraseña".')}}};
 $('reenviar').onclick=()=>auth.currentUser.sendEmailVerification().then(()=>decir('Enviado.')).catch(fallo);
 $('listo').onclick=async()=>{try{await auth.currentUser.reload();if(!auth.currentUser.emailVerified)return decir('Todavía no aparece verificado.');
  await auth.currentUser.getIdToken(true);entrar(auth.currentUser)}catch(e){fallo(e)}};
