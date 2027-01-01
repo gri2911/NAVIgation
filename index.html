@@ -1,6 +1,6 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>STX CHOFER</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0a3d73">
+<meta name="pagina" content="52"><title>STX CHOFER</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0a3d73">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;font:16px system-ui,sans-serif;background:#0a3d73;color:#fff}
@@ -125,8 +125,8 @@ body.full #controles #full{border:2px solid var(--oro);color:var(--oro);opacity:
 #top:has(#lblTodos[hidden]) #verAdmin,#top:has(#lblTodos[hidden]) #verAvisos{grid-column:span 3}
 #despues[hidden]{display:none}
 </style>
-<style>/* Teléfono en vertical: menú en lista a la izquierda y la opción elegida a la derecha */
-@media(max-width:759px) and (orientation:portrait){
+<style>/* Teléfono (sin mirar la orientación: el teclado abierto la cambia): menú en lista a la izquierda y la opción elegida a la derecha */
+@media(max-width:759px){
 #admin:not([hidden]),#ajustes:not([hidden]){display:grid;grid-template-columns:122px minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 12px;padding:calc(12px + env(safe-area-inset-top,0px)) 10px 24px}
 #admin>div:first-child,#cerrarAjustes{grid-column:1/-1;grid-row:1}
 #cerrarAjustes{justify-self:start;margin-bottom:10px}
@@ -146,7 +146,7 @@ body.full #controles #full{border:2px solid var(--oro);color:var(--oro);opacity:
 <input id="nombre" placeholder="Nombre"><input id="telefono" type="tel" placeholder="Teléfono"><input id="placas" placeholder="Placas"><input id="taxi" placeholder="Número de taxi">
 <button id="registrar">Registrarme</button><p id="aviso" role="status"></p><button id="salir0" hidden>Salir</button></div>
 <div id="top" class="caja" hidden>
-<div id="cab"><img src="icon.png" alt=""><b>STX CHOFER</b><small>v51</small><button id="btnMisViajes" aria-label="Mis viajes">🚕</button><button id="btnAjustes" aria-label="Ajustes">⚙️</button><button id="avatar" aria-label="Mi cuenta">👤</button>
+<div id="cab"><img src="icon.png" alt=""><b>STX CHOFER</b><small>v52</small><button id="btnMisViajes" aria-label="Mis viajes">🚕</button><button id="btnAjustes" aria-label="Ajustes">⚙️</button><button id="avatar" aria-label="Mi cuenta">👤</button>
 <div id="drop" hidden><button id="verMenu">Ver perfil</button><button id="salir">Cerrar sesión</button></div></div>
 <label><input type="checkbox" id="visible"> Visible a compañeros</label>
 <label><input type="checkbox" id="libre" checked> Disponible</label>
@@ -389,7 +389,7 @@ function ajustesChofer(){
  // En vertical, Viajes se abre a la derecha del menú; en horizontal, en su propia pantalla
  const aPantalla=()=>$('misviajes').append($('contViajes'));
  $('btnMisViajes').addEventListener('click',aPantalla);
- $('navJViajes').onclick=()=>{if(matchMedia('(max-width:759px) and (orientation:portrait)').matches){$('secjViajes').append($('contViajes'));mostrarSeccionJ('Viajes');$('navJViajes').classList.add('activo')}
+ $('navJViajes').onclick=()=>{if(matchMedia('(max-width:759px)').matches){$('secjViajes').append($('contViajes'));mostrarSeccionJ('Viajes');$('navJViajes').classList.add('activo')}
   else{aPantalla();$('ajustes').hidden=true;$('misviajes').hidden=false}};
  audio.muted=$('silencio').checked=localStorage.silencio==='1';
  audio.volume=$('volumen').value=localStorage.volumen||1;
@@ -572,7 +572,11 @@ $('noche').value=localStorage.noche||'auto';$('noche').onchange=e=>{localStorage
 $('full').onclick=()=>{const f=document.body.classList.toggle('full');$('full').textContent=f?'✕':'⛶';$('full').setAttribute('aria-pressed',f)};
 // Aviso de actualización: cada vez más seguido, y nunca manejando ni hablando
 let velocidad=0;
+// La app pregunta esto antes de cargar una página más nueva, para no interrumpir
+window.ocupado=()=>!!(viaje||enServicio||velocidad>2||yo&&entro&&!$('libre').checked||!$('login').hidden&&$('email').value||
+ document.getElementById('detalleSol')||document.getElementById('motivoCancel')||['admin','ajustes','menu','avisos','misviajes','elige'].some(i=>!$(i).hidden));
 function vigilarVersion(){const N=window.NaviApp,mia=N&&N.diagnostico?String(JSON.parse(N.diagnostico()).version):'';let nueva,ultima=0,tic=0;const llenar=[];
+ if(mia)document.querySelector('#cab small').innerHTML='v'+esc(mia)+'<br>pág. '+document.querySelector('meta[name=pagina]').content;
  const mayor=(a,b)=>a.localeCompare(b,undefined,{numeric:true})>0;
  const estadoTexto=()=>{if(!mia)return'Solo se puede verificar desde la app instalada.';
   if(!nueva||!nueva.version)return'Tienes la versión más reciente ('+mia+').';
@@ -676,22 +680,35 @@ function servicios(latir){
      pedirMotivo(['El pasajero no estaba','No pude llegar','Se tardó demasiado','Problema con el vehículo'],m=>cerrar(i,'cancelada',m),
       detalle=>db.collection('incidencias').add({tipo:'chofer',uid:yo,nombre:String(miDoc.nombre),taxi:String(miDoc.taxi),texto:'Al cancelar un viaje: '+detalle,estado:'abierta',t:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{}))})}
    else if(d.oferta&&d.oferta.taxi===yo){e.innerHTML+=`<b>Tarifa enviada: $${esc(String(d.oferta.monto))}</b> · esperando respuesta del pasajero<br>`}
-   else{boton('💲 Enviar tarifa',()=>ofertar(i,d.viaje));boton('Ocultar',()=>{ocultas.add(i+d.viaje);revisar()})}
+   else{boton('👁️ Ver detalle',()=>verDetalle(i,d,d.viaje,dist));boton('Ocultar',()=>{ocultas.add(i+d.viaje);revisar()})}
    $('sols').append(e)}
   const poner=v=>{chico=v;titulo();$('sols').querySelectorAll('.sol').forEach(x=>x.hidden=v)};
   plegar.onclick=()=>poner(!chico);
   $('sols').querySelectorAll('.sol button').forEach(b=>{if(b.textContent.startsWith('Ir '))b.addEventListener('click',()=>poner(true))})}
- async function ofertar(i,viaje){
-  const monto=prompt('¿Cuánto le vas a cobrar a este pasajero por el servicio? (solo el número, en pesos)');
-  if(monto===null)return;
-  const n=Number(monto);
-  if(!n||n<=0){alert('Escribe un monto válido, mayor a 0.');return}
+ // Ventanita con el detalle completo del servicio: de dónde a dónde, y ahí mismo se escribe la tarifa
+ function verDetalle(i,d,viaje,dist){
+  const caja=document.createElement('div');caja.id='detalleSol';caja.className='caja';
+  caja.style.cssText='left:16px;right:16px;top:14%;z-index:4000;border-radius:18px;padding:18px;border:1px solid var(--linea);box-shadow:0 12px 30px #000a;max-height:72vh;overflow:auto';
+  caja.innerHTML=`<h2 style="margin-top:0">🚕 Piden taxi a ${esc(metros(dist))}</h2>
+   <p><b>${esc(d.nombre)}</b></p>
+   <p>📍 Está en: ${esc(d.origenTexto)||'punto en el mapa'}</p>
+   <p>🏁 Va a: ${esc(d.destinoTexto)||'ver en el mapa'}</p>
+   <label class="aj">¿Cuánto le vas a cobrar?<input id="montoTarifa" type="number" min="1" step="1" placeholder="Monto en pesos" style="max-width:45%"></label>`;
+  const enviar=document.createElement('button');enviar.textContent='💲 Enviar tarifa';enviar.style.cssText='width:100%;margin-top:8px';
+  enviar.onclick=async()=>{const n=Number(document.getElementById('montoTarifa').value);
+   if(!n||n<=0){alert('Escribe un monto válido, mayor a 0.');return}
+   enviar.disabled=true;const r=await ofertar(i,viaje,n);enviar.disabled=false;if(r!==false)caja.remove()};
+  caja.append(enviar);
+  const salir=document.createElement('button');salir.textContent='Cerrar';salir.style.cssText='width:100%;margin-top:6px;background:var(--campo);color:var(--texto);border:1px solid var(--linea)';
+  salir.onclick=()=>caja.remove();caja.append(salir);
+  document.getElementById('detalleSol')?.remove();document.body.append(caja)}
+ async function ofertar(i,viaje,n){
   try{
    await db.runTransaction(async t=>{const d=(await t.get(ref(i))).data();
     if(!d||d.estado!=='buscando'||d.viaje!==viaje)throw new Error('Ese servicio ya no está disponible.');
     if(d.oferta)throw new Error('Otro chofer ya le mandó su tarifa primero a este pasajero.');
     t.update(ref(i),{oferta:{taxi:yo,taxiNum:String(miDoc.taxi),taxiNombre:String(miDoc.nombre),placas:String(miDoc.placas||''),monto:n,t:firebase.firestore.FieldValue.serverTimestamp()}})});
-  }catch(x){alert(x.message)}}
+  }catch(x){alert(x.message);return false}}
  async function cerrar(i,estado,motivo){const s=mias[i];if(s)propios.add(i+s.viaje);try{await ref(i).update({estado});
   // Las cancelaciones del operador quedan anotadas para el administrador, junto con el motivo
   if(estado==='cancelada')db.collection('cancelaciones').add({uid:yo,taxi:String(miDoc.taxi),nombre:String(miDoc.nombre),cliente:String(s&&s.nombre||''),motivo:motivo||'',t:firebase.firestore.FieldValue.serverTimestamp()}).catch(fallo);
