@@ -17,7 +17,9 @@ input,select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid
 .navA{background:var(--campo);color:var(--texto);border:1px solid var(--linea);padding:8px 12px;font-size:.85rem;border-radius:10px;font-weight:400}
 .navA.activo{background:var(--oro);color:#1a1303;border-color:var(--oro);font-weight:700}
 @media(min-width:760px){#navAdmin{flex-direction:column;position:fixed;top:70px;left:24px;width:190px}.navA{text-align:left}
- #admin{padding-left:236px}}
+ #admin{padding-left:236px}
+ /* Solo en navegador de escritorio: la portada de inicio de sesión no se estira a lo ancho */
+ #login{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:33vw;min-width:360px;max-width:460px;max-height:86vh;border-radius:24px;box-shadow:0 20px 60px #0008}}
 #anulado{position:fixed;left:14px;right:14px;top:30%;z-index:3000;background:#e5443a;color:#fff;border-radius:18px;padding:20px;text-align:center;font-size:1.35rem;font-weight:700;box-shadow:0 10px 40px #000a}
 #anulado button{display:block;width:100%;margin-top:14px;background:#fff;color:#111}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&display=swap">
