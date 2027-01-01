@@ -42,10 +42,11 @@ h2{color:var(--oro);border-bottom:1px solid var(--linea);padding-bottom:6px}
 <div class="campo"><input id="destino" placeholder="¿A dónde vas?"><button id="mapaDestino" class="gris">🗺️ Elegir en mapa</button></div>
 <button id="solicitar">Solicitar taxi</button></div>
 <div id="estado" hidden><div id="llego" role="alert" hidden></div><h2 id="titulo"></h2><div id="taxi"></div><p id="detalle"></p><p id="eta" role="status"></p><button id="aceptarTarifa" hidden>✅ Aceptar esta tarifa</button><button id="cancelar" class="gris">Cancelar</button></div>
-<p id="aviso" role="status"></p><button id="cuenta" aria-label="Mi cuenta" hidden>👤</button>
+<p id="aviso" role="status"></p><p id="pagina" style="text-align:center;opacity:.6;font-size:.8rem">Página v51</p><button id="cuenta" aria-label="Mi cuenta" hidden>👤</button>
 <div id="menu" hidden><h2>Mi cuenta</h2><div id="datos" hidden><img id="fotoGrande" alt="Mi foto" hidden><label>Foto de perfil<input id="foto" type="file" accept="image/*"></label><p id="micorreo"></p><label>Nombre<input id="edNombre"></label><label>Teléfono<input id="edTelefono" type="tel"></label>
 <label>Colonia<input id="edColonia"></label><label>Dirección de casa<input id="edCasa"></label>
 <button id="guardar">Guardar cambios</button><p id="resultado" role="status"></p></div>
+<p id="miVersion" role="status"></p><button id="buscarAct" class="gris">🔄 Buscar actualización</button>
 <button id="reportar" class="gris">⚠️ Reportar incidencia</button>
 <button id="salir" class="gris">Cerrar sesión</button><button id="volver" class="gris">Volver</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -224,16 +225,24 @@ async function suspendido(){try{const x=(await db.doc('suspendidos/'+yo).get()).
 <div id="nueva" hidden><div><h2>Hay una actualización</h2><p id="nuevaTexto"></p><button id="actualizar">Actualizar</button><button id="despues">Después</button></div></div>
 <style>#nueva{position:fixed;inset:0;z-index:6000;background:#000c;display:flex;align-items:center;justify-content:center;padding:24px}#nueva[hidden]{display:none}
 #nueva div{background:#101012;color:#fff;border:1px solid var(--oro);border-radius:22px;padding:22px;text-align:center;max-width:320px}#nueva button{width:100%;margin:8px 0 0}</style>
-<script>{// Aviso suave: nunca bloquea y no sale con un taxi pedido
-const N=window.NaviApp,el=i=>document.getElementById(i),mia=N&&N.diagnostico?String(JSON.parse(N.diagnostico()).version):'';let info,abierto=0,cerrado=false;
-const revisar=()=>{const v=String(info&&info.versionPasajero||'');
- if(!mia||!v||!info.enlacePasajero||v.localeCompare(mia,undefined,{numeric:true})<=0||window.conServicio){el('nueva').hidden=true;return}
- const desde=Number(localStorage['aviso_'+v]||(localStorage['aviso_'+v]=Date.now())),dias=(Date.now()-desde)/86400000,ultima=Number(localStorage['visto_'+v]||0),hace=Date.now()-ultima;
- // Cada versión nueva avisa de inmediato, aunque hoy ya se haya visto el aviso de otra. Semana 1: una vez al día. Semana 2: cada hora. Después: cada 30 minutos
- const toca=dias<7?hace>86400000:dias<14?hace>3600000:hace>1800000;
- if(!toca)return;el('nuevaTexto').textContent='Instala la versión '+v+' para seguir pidiendo tu taxi sin problemas.';el('nueva').hidden=false;localStorage['visto_'+v]=Date.now()};
+<script>{// Aviso de actualización: sale cada vez que se abre la app o se inicia sesión, nunca con un taxi pedido.
+// Si el administrador la marcó obligatoria, no se puede cerrar
+const N=window.NaviApp,el=i=>document.getElementById(i),// La versión instalada: la que dice la app o, si no la da, la que aparece junto al nombre
+ version=()=>{let v='';try{v=String(JSON.parse(N.diagnostico()).version||'')}catch(x){}
+  return v||(document.querySelector('h1').parentElement.innerText.match(/SATELITAXI\s*v(\d+(\.\d+)+)/i)||[])[1]||''};let info;
+let visto='',oculta=0;
+const mayor=(a,b)=>a.localeCompare(b,undefined,{numeric:true})>0;
+const revisar=forzar=>{const v=String(info&&info.versionPasajero||''),mia=version(),enlace=info&&info.enlacePasajero,fija=!!(info&&info.obligatorioPasajero);
+ el('miVersion').textContent=el('pagina').textContent+' · App instalada: '+(mia||'no disponible')+(v?' · Publicada: '+v:'');
+ if(!mia||!v||!enlace||!mayor(v,mia)||window.conServicio){el('nueva').hidden=true;return}
+ el('despues').hidden=fija;if(!fija&&visto===v&&forzar!==true)return;
+ visto=v;el('nuevaTexto').textContent=(fija?'Para seguir usando la app necesitas instalar la versión ':'Instala la versión ')+v+'. Tienes la '+mia+'.';el('nueva').hidden=false};
 db.doc('ajustes/actualizacion').onSnapshot(x=>{info=x.data();revisar()},()=>{});
-setInterval(revisar,30000);
+auth.onAuthStateChanged(u=>{if(u){visto='';revisar()}});
+// Si regresa a la app después de media hora, cuenta como abrirla de nuevo
+document.addEventListener('visibilitychange',()=>{if(document.hidden)oculta=Date.now();else if(oculta&&Date.now()-oculta>1800000){visto='';revisar()}});
+setInterval(()=>revisar(),2000);
+el('buscarAct').onclick=()=>{revisar(true);if(el('nueva').hidden)alert(window.conServicio?'Termina tu viaje para actualizar.':!version()?'No pude leer la versión instalada.':'Ya tienes la versión más reciente.')};
 el('despues').onclick=()=>el('nueva').hidden=true;
-el('actualizar').onclick=()=>{el('nueva').hidden=true;window.open(info.enlacePasajero)}}</script>
+el('actualizar').onclick=()=>{el('nueva').hidden=!el('despues').hidden;window.open(info.enlacePasajero)}}</script>
 </body></html>

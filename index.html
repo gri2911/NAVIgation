@@ -125,7 +125,20 @@ body.full #controles #full{border:2px solid var(--oro);color:var(--oro);opacity:
 #top:has(#lblTodos[hidden]) #verAdmin,#top:has(#lblTodos[hidden]) #verAvisos{grid-column:span 3}
 #despues[hidden]{display:none}
 </style>
-</head><body>
+<style>/* Teléfono en vertical: menú en lista a la izquierda y la opción elegida a la derecha */
+@media(max-width:759px) and (orientation:portrait){
+#admin:not([hidden]),#ajustes:not([hidden]){display:grid;grid-template-columns:122px minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 12px;padding:calc(12px + env(safe-area-inset-top,0px)) 10px 24px}
+#admin>div:first-child,#cerrarAjustes{grid-column:1/-1;grid-row:1}
+#cerrarAjustes{justify-self:start;margin-bottom:10px}
+#navAdmin,#navAjustes{grid-column:1;grid-row:2;display:flex!important;flex-direction:column;flex-wrap:nowrap!important;gap:6px;margin:0!important;align-self:start;position:sticky;top:0;max-height:calc(100vh - 24px);overflow-y:auto}
+.navA,.navJ{flex:none;width:100%;margin:0;padding:10px 7px;text-align:left;font-size:.82rem;line-height:1.2;box-shadow:none}
+.secAdmin,.secAjustes{grid-column:2;grid-row:2;min-width:0;overflow-wrap:anywhere}
+.secAdmin h2,.secAjustes h2{margin-top:4px}
+.secAdmin input:not([type=checkbox]),.secAdmin select,.secAjustes select,.secAjustes input[type=range]{width:100%;min-width:0;max-width:100%}
+#ajustes .secAjustes label:has(select),#ajustes .secAjustes label:has([type=range]),#admin label.aj{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+#ajustes .secAjustes select,#admin label.aj select{width:100%;max-width:100%}#ajustes input[type=checkbox],#admin input[type=checkbox]{flex:none}
+.secAjustes button{width:100%}.secAdmin .stat{flex:1 1 100%;min-width:0}}
+</style><style>.formAct label{display:block;margin:10px 0}.formAct input,.formAct select{display:block;width:100%;margin-top:4px}.formAct button{width:100%;margin-top:8px}.formAct .no{background:var(--campo);border:1px solid var(--linea)}</style></head><body>
 <div id="mapa"></div>
 <div id="login" class="caja"><h1>STX CHOFER</h1>
 <input id="email" type="email" placeholder="Correo"><input id="clave" type="password" placeholder="Contraseña (mínimo 6)">
@@ -133,7 +146,7 @@ body.full #controles #full{border:2px solid var(--oro);color:var(--oro);opacity:
 <input id="nombre" placeholder="Nombre"><input id="telefono" type="tel" placeholder="Teléfono"><input id="placas" placeholder="Placas"><input id="taxi" placeholder="Número de taxi">
 <button id="registrar">Registrarme</button><p id="aviso" role="status"></p><button id="salir0" hidden>Salir</button></div>
 <div id="top" class="caja" hidden>
-<div id="cab"><img src="icon.png" alt=""><b>STX CHOFER</b><small>v48</small><button id="btnMisViajes" aria-label="Mis viajes">🚕</button><button id="btnAjustes" aria-label="Ajustes">⚙️</button><button id="avatar" aria-label="Mi cuenta">👤</button>
+<div id="cab"><img src="icon.png" alt=""><b>STX CHOFER</b><small>v51</small><button id="btnMisViajes" aria-label="Mis viajes">🚕</button><button id="btnAjustes" aria-label="Ajustes">⚙️</button><button id="avatar" aria-label="Mi cuenta">👤</button>
 <div id="drop" hidden><button id="verMenu">Ver perfil</button><button id="salir">Cerrar sesión</button></div></div>
 <label><input type="checkbox" id="visible"> Visible a compañeros</label>
 <label><input type="checkbox" id="libre" checked> Disponible</label>
@@ -160,6 +173,7 @@ body.full #controles #full{border:2px solid var(--oro);color:var(--oro);opacity:
 <button class="navJ" data-secj="Actualizacion">🔄 Actualización</button>
 <button class="navJ" id="navJAdmin" data-secj="Admin" hidden>🛠️ Administración</button>
 </nav>
+<div id="secjViajes" class="secAjustes" hidden></div>
 <div id="secjSonido" class="secAjustes"><h2>🔊 Ajustes de sonido</h2>
 <label><input type="checkbox" id="silencio"> Silenciar sonidos</label><br>
 <label>Volumen <input type="range" id="volumen" min="0" max="1" step="0.1"></label><br>
@@ -179,7 +193,7 @@ body.full #controles #full{border:2px solid var(--oro);color:var(--oro);opacity:
 <div id="secjAdmin" class="secAjustes" hidden><h2>🛠️ Administración</h2><button id="abrirAdmin">Panel de administración</button></div>
 </div>
 <div id="misviajes" class="caja" hidden><button id="cerrarMisViajes">Volver al mapa</button>
-<h2>🚕 Mis viajes</h2><label class="aj">Periodo<select id="misViajesPeriodo"><option value="hoy">Hoy</option><option value="semana">Esta semana</option><option value="mes">Este mes</option><option value="todo">Todo</option></select></label><div id="misViajes"></div>
+<div id="contViajes"><h2>🚕 Mis viajes</h2><label class="aj">Periodo<select id="misViajesPeriodo"><option value="hoy">Hoy</option><option value="semana">Esta semana</option><option value="mes">Este mes</option><option value="todo">Todo</option></select></label><div id="misViajes"></div></div>
 </div>
 <div id="admin" class="caja" hidden>
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><button id="cerrar">‹ Mapa</button><b style="color:var(--oro)">STX Admin</b><span style="width:56px"></span></div>
@@ -372,7 +386,11 @@ function ajustesChofer(){
  $('btnAjustes').onclick=()=>{$('ajustes').hidden=false;mostrarSeccionJ('Sonido')};
  $('cerrarAjustes').onclick=()=>$('ajustes').hidden=true;
  document.querySelectorAll('#navAjustes [data-secj]').forEach(b=>b.onclick=()=>mostrarSeccionJ(b.dataset.secj));
- $('navJViajes').onclick=()=>{$('ajustes').hidden=true;$('misviajes').hidden=false};
+ // En vertical, Viajes se abre a la derecha del menú; en horizontal, en su propia pantalla
+ const aPantalla=()=>$('misviajes').append($('contViajes'));
+ $('btnMisViajes').addEventListener('click',aPantalla);
+ $('navJViajes').onclick=()=>{if(matchMedia('(max-width:759px) and (orientation:portrait)').matches){$('secjViajes').append($('contViajes'));mostrarSeccionJ('Viajes');$('navJViajes').classList.add('activo')}
+  else{aPantalla();$('ajustes').hidden=true;$('misviajes').hidden=false}};
  audio.muted=$('silencio').checked=localStorage.silencio==='1';
  audio.volume=$('volumen').value=localStorage.volumen||1;
  $('silencio').onchange=e=>{audio.muted=e.target.checked;localStorage.silencio=audio.muted?'1':'0'};
@@ -554,7 +572,7 @@ $('noche').value=localStorage.noche||'auto';$('noche').onchange=e=>{localStorage
 $('full').onclick=()=>{const f=document.body.classList.toggle('full');$('full').textContent=f?'✕':'⛶';$('full').setAttribute('aria-pressed',f)};
 // Aviso de actualización: cada vez más seguido, y nunca manejando ni hablando
 let velocidad=0;
-function vigilarVersion(){const N=window.NaviApp,mia=N&&N.diagnostico?String(JSON.parse(N.diagnostico()).version):'';let nueva,ultima=0,tic=0;
+function vigilarVersion(){const N=window.NaviApp,mia=N&&N.diagnostico?String(JSON.parse(N.diagnostico()).version):'';let nueva,ultima=0,tic=0;const llenar=[];
  const mayor=(a,b)=>a.localeCompare(b,undefined,{numeric:true})>0;
  const estadoTexto=()=>{if(!mia)return'Solo se puede verificar desde la app instalada.';
   if(!nueva||!nueva.version)return'Tienes la versión más reciente ('+mia+').';
@@ -566,26 +584,31 @@ function vigilarVersion(){const N=window.NaviApp,mia=N&&N.diagnostico?String(JSO
   // Tercer día: se cuentan las horas con la app en pantalla
   const uso='uso_'+nueva.version,ahoraMs=Date.now(),paso=Math.min(ahoraMs-(tic||ahoraMs),10000);tic=ahoraMs;
   if(dias>=2&&document.visibilityState==='visible')localStorage[uso]=Number(localStorage[uso]||0)+paso;
-  const fijo=(dias>=3||Number(localStorage[uso]||0)>=7200000)&&!dueno;$('despues').hidden=fijo;
-  if(velocidad>2||viaje){$('nueva').hidden=true;return}
+  const fijo=(nueva.obligatorio===true||dias>=3||Number(localStorage[uso]||0)>=7200000)&&!dueno;$('despues').hidden=fijo;
+  if(velocidad>2||viaje||enServicio){$('nueva').hidden=true;return}
   if(Date.now()-ultima<cada&&!fijo)return;
-  $('nuevaTexto').textContent='Instala la versión '+nueva.version+'. Tienes la '+mia+'.';$('nueva').hidden=false;ultima=Date.now()};
- subs.push(db.doc('ajustes/actualizacion').onSnapshot(x=>{nueva=x.data();if(nueva)nueva.version=String(nueva.version||'');ultima=0;revisar()},()=>{}));
+  $('nuevaTexto').textContent='Instala la versión '+nueva.version+'. Tienes la '+mia+'.'+(fijo?' Es obligatoria para seguir usando la app.':'');$('nueva').hidden=false;ultima=Date.now()};
+ subs.push(db.doc('ajustes/actualizacion').onSnapshot(x=>{nueva=x.data();if(nueva)nueva.version=String(nueva.version||'');ultima=0;revisar();llenar.forEach(f=>f())},()=>{}));
  setInterval(revisar,5000);
  $('despues').onclick=()=>{$('nueva').hidden=true;ultima=Date.now()};
  $('actualizar').onclick=()=>{$('nueva').hidden=!$('despues').hidden;ultima=Date.now();window.open(nueva.enlace)};
  $('verificarActualizacion').onclick=revisar;
- if(dueno){const d=document.createElement('details'),t=document.createElement('summary'),v=document.createElement('input'),l=document.createElement('input'),b=document.createElement('button'),r=document.createElement('div');
-  t.textContent='⬆️ Actualización de choferes';v.placeholder='Versión nueva, ej. 3.1';v.inputMode='decimal';l.placeholder='Pega el enlace de Drive';b.textContent='Publicar';r.textContent='Tu versión: '+mia;
-  v.style.cssText=l.style.cssText='width:100%;margin:6px 0';d.append(t,v,l,b,r);$('panelActChoferes').append(d);
-  const d2=document.createElement('details'),t2=document.createElement('summary'),v2=v.cloneNode(),l2=l.cloneNode(),b2=document.createElement('button'),r2=document.createElement('div');
-  t2.textContent='⬆️ Actualización de pasajeros';b2.textContent='Publicar';l2.placeholder='Enlace de Drive de la APK de pasajero';d2.append(t2,v2,l2,b2,r2);$('panelActClientes').append(d2);
-  b2.onclick=async()=>{const n=v2.value.trim(),e=l2.value.trim();
-   if(n&&(!/^\d+(\.\d+)*$/.test(n)||!e.startsWith('https://')))return r2.textContent='Revisa la versión y que el enlace empiece con https://';
-   try{await db.doc('ajustes/actualizacion').set({versionPasajero:n,enlacePasajero:e},{merge:true});r2.textContent=n?'Publicado: versión '+n:'Aviso quitado.'}catch(x){r2.textContent='No se pudo publicar: '+x.message}};
-  b.onclick=async()=>{const n=v.value.trim(),e=l.value.trim();
-   if(n&&(!/^\d+(\.\d+)*$/.test(n)||!e.startsWith('https://')))return r.textContent='Revisa la versión y que el enlace empiece con https://';
-   try{await db.doc('ajustes/actualizacion').set({version:n,enlace:e},{merge:true});r.textContent=n?'Publicado: versión '+n:'Aviso quitado.'}catch(x){r.textContent='No se pudo publicar: '+x.message}}}}
+ // Administrador: versión, enlace y si es obligatoria, para choferes y para pasajeros
+ const formulario=(donde,quien,cV,cE,cO)=>{const caja=document.createElement('div');caja.className='formAct';
+  caja.innerHTML='<p class="pub"></p><label>Versión<input class="v" inputmode="decimal" placeholder="Ej. 3.6"></label><label>Enlace<input class="e" type="url" placeholder="Enlace de Drive de la APK"></label>'+
+   '<label>Obligatorio<select class="o"><option value="no">No</option><option value="si">Sí</option></select></label><button class="ok">Publicar actualización</button><button class="no">Quitar aviso</button><p class="r" role="status"></p>';
+  $(donde).append(caja);const q=c=>caja.querySelector(c),r=t=>q('.r').textContent=t;let puesto=false;
+  llenar.push(()=>{const x=nueva||{},v=String(x[cV]||'');q('.pub').textContent=v?'Publicada ahora: '+v+(x[cO]===true?' (obligatoria)':' (no obligatoria)'):'No hay ninguna publicada.';
+   if(!puesto){puesto=true;q('.v').value=v;q('.e').value=x[cE]||'';q('.o').value=x[cO]===true?'si':'no'}});
+  const guardar=async(v,e,o)=>{try{await db.doc('ajustes/actualizacion').set({[cV]:v,[cE]:e,[cO]:o},{merge:true});r(v?'✓ Publicado: versión '+v+(o?', obligatoria':''):'✓ Aviso quitado.')}
+   catch(x){r(x.code==='permission-denied'?'Firebase no dio permiso para guardar. Hay que revisar las reglas.':'No se pudo publicar: '+x.message)}};
+  q('.ok').onclick=()=>{const v=q('.v').value.trim(),e=q('.e').value.trim(),o=q('.o').value==='si';
+   if(!/^\d+(\.\d+)*$/.test(v))return r('Escribe la versión solo con números, ej. 3.6');
+   if(!e.startsWith('https://'))return r('El enlace debe empezar con https://');
+   if(o&&!confirm('Los '+quien+' con una versión menor a la '+v+' no podrán usar la app hasta instalarla.\n\n¿Ya comprobaste que el enlace descarga la versión '+v+'?'))return;
+   guardar(v,e,o)};
+  q('.no').onclick=()=>{if(confirm('¿Quitar el aviso de actualización de '+quien+'?')){q('.v').value=q('.e').value='';q('.o').value='no';guardar('','',false)}}};
+ if(dueno){formulario('panelActChoferes','choferes','version','enlace','obligatorio');formulario('panelActClientes','pasajeros','versionPasajero','enlacePasajero','obligatorioPasajero')}}
 
 // Asignar rol: solo el administrador principal asigna el rol de admin, por correo
 function supervisores(){if(!dueno)return;
