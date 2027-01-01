@@ -44,6 +44,7 @@ body.noche .leaflet-tile{filter:url(#mapaNoche)}body.noche .leaflet-container{ba
 <div id="menu" hidden><h2>Mi cuenta</h2><div id="datos" hidden><img id="fotoGrande" alt="Mi foto" hidden><label>Foto de perfil<input id="foto" type="file" accept="image/*"></label><p id="micorreo"></p><label>Nombre<input id="edNombre"></label><label>Teléfono<input id="edTelefono" type="tel"></label>
 <label>Colonia<input id="edColonia"></label><label>Dirección de casa<input id="edCasa"></label>
 <button id="guardar">Guardar cambios</button><p id="resultado" role="status"></p></div>
+<button id="reportar" class="gris">⚠️ Reportar incidencia</button>
 <button id="salir" class="gris">Cerrar sesión</button><button id="volver" class="gris">Volver</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
@@ -106,7 +107,12 @@ async function entrar(u){try{decir('');
   if(!nombre||!telefono)return decir('Faltan tus datos. Recarga la página.');
   perfil={nombre,telefono,email:u.email};await ref.set(perfil)}
  verFoto();
+ // Queda registrado en "Logins Clientes" del panel de administrador
+ db.collection('logins_clientes').add({uid:yo,nombre:String(perfil.nombre),t:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{});
  if(parar)parar();parar=db.doc('solicitudes/'+yo).onSnapshot(s=>mostrar(s.data({serverTimestamps:'estimate'})),fallo)}catch(e){fallo(e)}}
+$('reportar').onclick=()=>{const texto=prompt('Describe lo que pasó:');if(!texto||!texto.trim())return;
+ db.collection('incidencias').add({tipo:'cliente',uid:yo,nombre:String(perfil.nombre),texto:texto.trim(),estado:'abierta',t:firebase.firestore.FieldValue.serverTimestamp()})
+  .then(()=>alert('Reportado. El administrador lo revisará.')).catch(x=>alert('No se pudo enviar: '+x.message))};
 
 // Aviso de llegada del operador: letrero, sonido y vibración (una sola vez por aviso)
 let audio,avisado='';
@@ -164,7 +170,7 @@ $('solicitar').onclick=async()=>{const destino=$('destino').value.trim();
   destinoTexto:destino,...(meta?{destino:meta}:{}),estado:'buscando',viaje:String(Date.now()),candidatos:{},t:firebase.firestore.FieldValue.serverTimestamp()})}catch(e){fallo(e)}};
 const cancelar=()=>db.doc('solicitudes/'+yo).update({estado:'cancelada'}).catch(fallo);
 // Ventanita para pedir el motivo antes de cancelar
-function pedirMotivo(opciones,onListo){
+function pedirMotivo(opciones,onListo,reportar){
  const caja=document.createElement('div');caja.id='motivoCancel';
  caja.style.cssText='position:fixed;left:16px;right:16px;top:20%;z-index:4000;background:#1d283b;border:1px solid #2c3a52;border-radius:18px;padding:18px;box-shadow:0 12px 30px #000a';
  caja.innerHTML='<h2 style="margin-top:0;color:#f2b83b">¿Por qué cancelas?</h2>';
@@ -174,6 +180,13 @@ function pedirMotivo(opciones,onListo){
  caja.append(otro);
  const enviar=document.createElement('button');enviar.textContent='Enviar motivo';
  enviar.onclick=()=>{const v=otro.value.trim();caja.remove();onListo(v||'Sin especificar')};caja.append(enviar);
+ // Si fue algo más serio, además de la cancelación se manda como incidencia al administrador
+ if(reportar){const bInc=document.createElement('button');bInc.textContent='⚠️ Fue algo más serio (repórtalo a detalle)';
+  bInc.style.cssText='background:#3a1414;color:#fff;text-align:left';
+  bInc.onclick=()=>{const detalle=prompt('Cuéntanos qué pasó, para que el administrador lo revise:');
+   if(!detalle||!detalle.trim())return;
+   reportar(detalle.trim());caja.remove();onListo('Incidencia reportada: '+detalle.trim().slice(0,80))};
+  caja.append(bInc)}
  const salir=document.createElement('button');salir.className='gris';salir.textContent='Ya no cancelar';
  salir.onclick=()=>caja.remove();caja.append(salir);
  document.body.append(caja)}
@@ -181,7 +194,8 @@ $('cancelar').onclick=async()=>{if(!confirm('¿Cancelar tu solicitud?'))return;
  const enCamino=$('titulo').textContent==='Va en camino tu taxi';
  pedirMotivo(['Ya no lo necesito','Se tardó demasiado','Pedí otro medio','Fue un error'],async motivo=>{
   await cancelar();
-  db.collection('cancelaciones').add({uid:yo,tipo:'pasajero',nombre:perfil.nombre,telefono:perfil.telefono,email:auth.currentUser.email,enCamino,motivo,t:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{})})};
+  db.collection('cancelaciones').add({uid:yo,tipo:'pasajero',nombre:perfil.nombre,telefono:perfil.telefono,email:auth.currentUser.email,enCamino,motivo,t:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{})},
+  detalle=>db.collection('incidencias').add({tipo:'cliente',uid:yo,nombre:String(perfil.nombre),texto:'Al cancelar un viaje: '+detalle,estado:'abierta',t:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{}))};
 async function suspendido(){try{const x=(await db.doc('suspendidos/'+yo).get()).data();
  if(x&&x.hasta.toDate()>new Date()){decir('No hay unidades disponibles en este momento.');return true}}catch(e){}return false}
 </script><script>{const n=()=>{const h=new Date().getHours();document.body.classList.toggle('noche',h>=19||h<7)};n();setInterval(n,60000)}</script>

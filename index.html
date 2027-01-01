@@ -16,6 +16,10 @@ input,select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid
 .fila{border-bottom:1px solid #445;padding:10px 0}
 .stat{background:var(--campo);border:1px solid var(--linea);border-radius:14px;padding:12px 16px;min-width:120px}
 .stat b{display:block;font-size:1.6rem;color:var(--oro)}.stat span{font-size:.85rem;opacity:.8}
+.navA{background:var(--campo);color:var(--texto);border:1px solid var(--linea);padding:8px 12px;font-size:.85rem;border-radius:10px;font-weight:400}
+.navA.activo{background:var(--oro);color:#1a1303;border-color:var(--oro);font-weight:700}
+@media(min-width:760px){#navAdmin{flex-direction:column;position:fixed;top:70px;left:24px;width:190px}.navA{text-align:left}
+ #admin{padding-left:236px}}
 #anulado{position:fixed;left:14px;right:14px;top:30%;z-index:3000;background:#e5443a;color:#fff;border-radius:18px;padding:20px;text-align:center;font-size:1.35rem;font-weight:700;box-shadow:0 10px 40px #000a}
 #anulado button{display:block;width:100%;margin-top:14px;background:#fff;color:#111}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&display=swap">
@@ -160,9 +164,35 @@ body.full #controles #full{border:2px solid var(--oro);color:var(--oro);opacity:
 <h2>Sonidos del radio</h2><label class="aj">Al recibir<select id="tono_entrante"><option value="ninguno">Desactivado</option><option value="radio">Radio</option><option value="elegante">Elegante</option><option value="campana">Campana</option><option value="clasico">Clásico</option></select></label><label class="aj">Fin de recepción<select id="tono_finRx"><option value="ninguno">Desactivado</option><option value="radio">Radio</option><option value="elegante">Elegante</option><option value="campana">Campana</option><option value="clasico">Clásico</option></select></label><label class="aj">Alerta al hablar<select id="tono_alerta"><option value="ninguno">Desactivado</option><option value="radio">Radio</option><option value="elegante">Elegante</option><option value="campana">Campana</option><option value="clasico">Clásico</option></select></label><label class="aj">Alerta al soltar<select id="tono_fin"><option value="ninguno">Desactivado</option><option value="radio">Radio</option><option value="elegante">Elegante</option><option value="campana">Campana</option><option value="clasico">Clásico</option></select></label><label class="aj">Ocupado<select id="tono_ocupado"><option value="ninguno">Desactivado</option><option value="radio">Radio</option><option value="elegante">Elegante</option><option value="campana">Campana</option><option value="clasico">Clásico</option></select></label><label class="aj">Vibrar si está ocupado<input type="checkbox" id="vibraOcupado"></label><label class="aj">Modo noche<select id="noche"><option value="auto">Automático (7 pm a 7 am)</option><option value="si">Siempre</option><option value="no">Apagado</option></select></label>
 <button id="centrar">Centrar mapa en mí</button>
 <h2>Historial de mensajes</h2><div id="historial"></div></div>
-<div id="admin" class="caja" hidden><button id="cerrar">Volver al mapa</button><h2>Panel principal</h2>
-<div id="resumen"><label class="aj">Ver historial de<select id="periodoResumen"><option value="hoy">Hoy</option><option value="mes">Este mes</option></select></label><div id="cajasResumen" style="display:flex;flex-wrap:wrap;gap:10px;margin:10px 0"></div></div>
-<h2>Operadores</h2><div id="lista"></div></div>
+<div id="admin" class="caja" hidden>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><button id="cerrar">‹ Mapa</button><b style="color:var(--oro)">STX Admin</b><span style="width:56px"></span></div>
+<nav id="navAdmin" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">
+<button class="navA" data-sec="Inicio">🏠 Inicio</button>
+<button class="navA" data-sec="Viajes">🚕 Viajes</button>
+<button class="navA" data-sec="Choferes">🪪 Choferes</button>
+<button class="navA" data-sec="Clientes">👥 Clientes</button>
+<button class="navA" data-sec="LoginsClientes">🔑 Logins Clientes</button>
+<button class="navA" data-sec="LoginsChoferes">🔑 Logins Choferes</button>
+<button class="navA" data-sec="Incidencias">⚠️ Incidencias</button>
+<button class="navA" data-sec="Usuarios">👤 Usuarios</button>
+<button class="navA" data-sec="Ajustes">⚙️ Ajustes</button>
+<button class="navA" data-sec="Cuenta">🙍 Cuenta</button>
+</nav>
+<div id="secInicio" class="secAdmin"><h2>Panel principal</h2>
+<div id="resumen"><label class="aj">Ver historial de<select id="periodoResumen"><option value="hoy">Hoy</option><option value="mes">Este mes</option></select></label><div id="cajasResumen" style="display:flex;flex-wrap:wrap;gap:10px;margin:10px 0"></div></div></div>
+<div id="secViajes" class="secAdmin" hidden><h2>Viajes</h2>
+<label class="aj">Ver<select id="viajesFiltro"><option value="curso">En curso</option><option value="terminada">Terminados</option><option value="cancelada">Cancelados</option></select></label>
+<label class="aj">Periodo<select id="viajesPeriodo"><option value="hoy">Hoy</option><option value="semana">Esta semana</option><option value="mes">Este mes</option><option value="todo">Todo</option></select></label>
+<div id="listaViajes"></div></div>
+<div id="secChoferes" class="secAdmin" hidden><h2>Operadores</h2><div id="lista"></div></div>
+<div id="secClientes" class="secAdmin" hidden><h2>Clientes</h2><div id="listaClientes"></div></div>
+<div id="secLoginsClientes" class="secAdmin" hidden><h2>Logins Clientes</h2><div id="listaLoginsClientes"></div></div>
+<div id="secLoginsChoferes" class="secAdmin" hidden><h2>Logins Choferes</h2><div id="listaLoginsChoferes"></div></div>
+<div id="secIncidencias" class="secAdmin" hidden><h2>Incidencias</h2><div id="listaIncidencias"></div></div>
+<div id="secUsuarios" class="secAdmin" hidden><h2>Usuarios</h2><div id="panelUsuarios"></div></div>
+<div id="secAjustes" class="secAdmin" hidden><h2>Ajustes</h2><div id="panelAjustes"></div></div>
+<div id="secCuenta" class="secAdmin" hidden><h2>Cuenta</h2><div id="panelCuenta"></div></div>
+</div>
 <div id="avisos" class="caja" hidden><button id="cerrarAvisos">Volver al mapa</button><h2>Avisos</h2><div id="cambios"></div><div id="cancelados"></div><div id="clientes"></div><div id="recientes"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
@@ -263,6 +293,8 @@ auth.onAuthStateChanged(async u=>{
 
 async function iniciar(d){
  entro=true;$('login').hidden=true;$('top').hidden=$('bot').hidden=$('controles').hidden=false;$('verAdmin').hidden=$('verAvisos').hidden=!admin;
+ // Queda registrado en "Logins Choferes" del panel de administrador
+ db.collection('logins_choferes').add({uid:yo,nombre:String(d.nombre),taxi:String(d.taxi),f:F,t:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{});
  const yoPub=db.doc('publico/'+yo);
  miFoto=localStorage['foto_'+yo]||(await yoPub.get().then(x=>x.data()&&x.data().foto).catch(()=>''))||'';
  const latir=()=>(nativo(),yoPub.set({f:F,foto:miFoto,nombre:d.nombre,taxi:d.taxi,libre:$('libre').checked,radio:!radioApagado(),visto:ahora()}).catch(fallo));
@@ -596,9 +628,9 @@ function vigilarVersion(){const N=window.NaviApp,mia=N&&N.diagnostico?String(JSO
  $('actualizar').onclick=()=>{$('nueva').hidden=!$('despues').hidden;ultima=Date.now();window.open(nueva.enlace)};
  if(dueno){const d=document.createElement('details'),t=document.createElement('summary'),v=document.createElement('input'),l=document.createElement('input'),b=document.createElement('button'),r=document.createElement('div');
   t.textContent='⬆️ Actualización de choferes';v.placeholder='Versión nueva, ej. 3.1';v.inputMode='decimal';l.placeholder='Pega el enlace de Drive';b.textContent='Publicar';r.textContent='Tu versión: '+mia;
-  v.style.cssText=l.style.cssText='width:100%;margin:6px 0';d.append(t,v,l,b,r);$('menu').append(d);
+  v.style.cssText=l.style.cssText='width:100%;margin:6px 0';d.append(t,v,l,b,r);$('panelAjustes').append(d);
   const d2=document.createElement('details'),t2=document.createElement('summary'),v2=v.cloneNode(),l2=l.cloneNode(),b2=document.createElement('button'),r2=document.createElement('div');
-  t2.textContent='⬆️ Actualización de pasajeros';b2.textContent='Publicar';l2.placeholder='Enlace de Drive de la APK de pasajero';d2.append(t2,v2,l2,b2,r2);$('menu').append(d2);
+  t2.textContent='⬆️ Actualización de pasajeros';b2.textContent='Publicar';l2.placeholder='Enlace de Drive de la APK de pasajero';d2.append(t2,v2,l2,b2,r2);$('panelAjustes').append(d2);
   b2.onclick=async()=>{const n=v2.value.trim(),e=l2.value.trim();
    if(n&&(!/^\d+(\.\d+)*$/.test(n)||!e.startsWith('https://')))return r2.textContent='Revisa la versión y que el enlace empiece con https://';
    try{await db.doc('ajustes/actualizacion').set({versionPasajero:n,enlacePasajero:e},{merge:true});r2.textContent=n?'Publicado: versión '+n:'Aviso quitado.'}catch(x){r2.textContent='No se pudo publicar: '+x.message}};
@@ -609,7 +641,7 @@ function vigilarVersion(){const N=window.NaviApp,mia=N&&N.diagnostico?String(JSO
 // Supervisores: solo el administrador principal los asigna, por correo
 function supervisores(){if(!dueno)return;
  const d=document.createElement('details'),t=document.createElement('summary'),c=document.createElement('input'),b=document.createElement('button'),r=document.createElement('div'),l=document.createElement('div');
- t.textContent='👮 Supervisores';c.type='email';c.placeholder='Correo con el que inicia sesión';c.style.cssText='width:100%;margin:6px 0';b.textContent='Asignar supervisor';d.append(t,c,b,r,l);$('menu').append(d);
+ t.textContent='👮 Supervisores';c.type='email';c.placeholder='Correo con el que inicia sesión';c.style.cssText='width:100%;margin:6px 0';b.textContent='Asignar supervisor';d.append(t,c,b,r,l);$('panelUsuarios').append(d);
  b.onclick=async()=>{const e=c.value.trim().toLowerCase();if(!/^[^\s\/@]+@[^\s\/@]+\.[^\s\/@]+$/.test(e))return r.textContent='Escribe un correo válido.';
   try{await db.doc('supervisores/'+e).set({t:ahora()});c.value='';r.textContent='Asignado. Debe cerrar sesión y volver a entrar.'}catch(x){r.textContent='No se pudo. Publica las reglas nuevas en Firebase.'}};
  subs.push(db.collection('supervisores').onSnapshot(s=>{l.textContent='';s.forEach(x=>{const f=document.createElement('button');f.textContent=x.id+'  ✕';
@@ -638,7 +670,13 @@ $('compartir').onclick=()=>{lista.hidden=!lista.hidden;lista.textContent='';
   ['🕘 Historial de radio',[$('historial')]]].filter(([t])=>!RADIO_PAUSADO||(t!=='📻 Ajustes de radio'&&t!=='🕘 Historial de radio'));
  for(const[t,nodos]of secciones){const d=document.createElement('details'),tit=document.createElement('summary');d.name='perfil';tit.textContent=t;d.append(tit,...nodos);menuCaja.append(d)}
  menuCaja.querySelectorAll(':scope>h2,:scope>br').forEach(x=>x.remove());
- $('nitido').value=localStorage.nitido||'1';$('nitido').onchange=e=>{localStorage.nitido=e.target.value;ponerCapa()}}
+ $('nitido').value=localStorage.nitido||'1';$('nitido').onchange=e=>{localStorage.nitido=e.target.value;ponerCapa()}
+ // Reportar una incidencia: la ve el administrador en Incidencias
+ const bInc=document.createElement('button');bInc.textContent='⚠️ Reportar incidencia';bInc.style.cssText='width:100%;margin-top:10px';
+ bInc.onclick=()=>{const texto=prompt('Describe lo que pasó:');if(!texto||!texto.trim())return;
+  db.collection('incidencias').add({tipo:'chofer',uid:yo,nombre:String(miDoc.nombre),taxi:String(miDoc.taxi),f:F,texto:texto.trim(),estado:'abierta',t:firebase.firestore.FieldValue.serverTimestamp()})
+   .then(()=>alert('Reportado. El administrador lo revisará.')).catch(x=>alert('No se pudo enviar: '+x.message))};
+ menuCaja.append(bInc)}
 
 // Servicios de pasajeros: primero el taxi más cercano; cada 20 s se suma el siguiente
 const ESPERA=20000,JUNTAR=4000;
@@ -689,7 +727,8 @@ function servicios(latir){
     for(const[t,v]of[['🏠 En domicilio','afuera']])boton(t,async e=>{const b=e.currentTarget;
      try{await ref(i).update({aviso:v});b.textContent='✓ Aviso enviado';setTimeout(()=>b.textContent=t,3000)}catch(x){alert('No se pudo enviar el aviso: '+x.message)}});
     boton('Terminar',()=>cerrar(i,'terminada'));boton('Cancelar',()=>{if(!confirm('¿Cancelar este servicio?'))return;
-     pedirMotivo(['El pasajero no estaba','No pude llegar','Se tardó demasiado','Problema con el vehículo'],m=>cerrar(i,'cancelada',m))})}
+     pedirMotivo(['El pasajero no estaba','No pude llegar','Se tardó demasiado','Problema con el vehículo'],m=>cerrar(i,'cancelada',m),
+      detalle=>db.collection('incidencias').add({tipo:'chofer',uid:yo,nombre:String(miDoc.nombre),taxi:String(miDoc.taxi),f:F,texto:'Al cancelar un viaje: '+detalle,estado:'abierta',t:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{}))})}
    else{boton('Aceptar',()=>aceptar(i,d.viaje));boton('Ocultar',()=>{ocultas.add(i+d.viaje);revisar()})}
    $('sols').append(e)}
   const poner=v=>{chico=v;titulo();$('sols').querySelectorAll('.sol').forEach(x=>x.hidden=v)};
@@ -704,10 +743,10 @@ function servicios(latir){
   // Las cancelaciones del operador quedan anotadas para el administrador, junto con el motivo
   if(estado==='cancelada')db.collection('cancelaciones').add({f:F,uid:yo,taxi:String(miDoc.taxi),nombre:String(miDoc.nombre),cliente:String(s&&s.nombre||''),motivo:motivo||'',t:firebase.firestore.FieldValue.serverTimestamp()}).catch(fallo);
   // Queda en el historial (para el panel de estadísticas del administrador)
-  db.collection('historial').add({f:F,estado,taxi:String(miDoc.taxi),motivo:motivo||'',t:firebase.firestore.FieldValue.serverTimestamp()}).catch(fallo);
+  db.collection('historial').add({f:F,estado,taxi:String(miDoc.taxi),cliente:String(s&&s.nombre||''),motivo:motivo||'',t:firebase.firestore.FieldValue.serverTimestamp()}).catch(fallo);
   $('libre').checked=true;latir();if(viaje)terminar()}catch(x){fallo(x)}}
  // Ventanita para pedir el motivo antes de cancelar (chofer o pasajero)
- function pedirMotivo(opciones,onListo){
+ function pedirMotivo(opciones,onListo,reportar){
   const caja=document.createElement('div');caja.id='motivoCancel';caja.className='caja';
   caja.style.cssText='left:16px;right:16px;top:20%;z-index:4000;border-radius:18px;padding:18px;border:1px solid var(--linea);box-shadow:0 12px 30px #000a';
   caja.innerHTML='<h2 style="margin-top:0">¿Por qué cancelas?</h2>';
@@ -717,6 +756,13 @@ function servicios(latir){
   caja.append(otro);
   const enviar=document.createElement('button');enviar.textContent='Enviar motivo';enviar.style.cssText='width:100%;margin-top:8px';
   enviar.onclick=()=>{const v=otro.value.trim();caja.remove();onListo(v||'Sin especificar')};caja.append(enviar);
+  // Si fue algo más serio, además de la cancelación se manda como incidencia al administrador
+  if(reportar){const bInc=document.createElement('button');bInc.textContent='⚠️ Fue algo más serio (repórtalo a detalle)';
+   bInc.style.cssText='display:block;width:100%;margin:10px 0 0;text-align:left;background:#3a1414;color:#fff;border:1px solid #6a2424';
+   bInc.onclick=()=>{const detalle=prompt('Cuéntanos qué pasó, para que el administrador lo revise:');
+    if(!detalle||!detalle.trim())return;
+    reportar(detalle.trim());caja.remove();onListo('Incidencia reportada: '+detalle.trim().slice(0,80))};
+   caja.append(bInc)}
   const salir=document.createElement('button');salir.textContent='Ya no cancelar';salir.style.cssText='width:100%;margin-top:6px;background:var(--campo);color:var(--texto);border:1px solid var(--linea)';
   salir.onclick=()=>caja.remove();caja.append(salir);
   document.body.append(caja)}
@@ -785,8 +831,11 @@ function verAdministrador(){
   else desde=new Date(ahoraD.getFullYear(),ahoraD.getMonth(),ahoraD.getDate());
   const T2=firebase.firestore.Timestamp.fromDate(desde);
   try{
-   const q=dueno?db.collection('historial').where('t','>=',T2):deMiFlota('historial').where('t','>=',T2);
-   const docs=(await q.get()).docs.map(x=>x.data());
+   // Para el jefe de flotilla se trae todo su historial (sin filtro de fecha en la consulta, así no se necesita
+   // crear un índice nuevo en Firebase) y se filtra la fecha aquí mismo.
+   const q=dueno?db.collection('historial').where('t','>=',T2):deMiFlota('historial').limit(2000);
+   let docs=(await q.get()).docs.map(x=>x.data());
+   if(!dueno)docs=docs.filter(x=>x.t&&x.t.toMillis()>=T2.toMillis());
    const fin=docs.filter(x=>x.estado==='terminada').length,canc=docs.filter(x=>x.estado==='cancelada').length;
    let clientesTxt='';
    if(dueno){const c=await db.collection('pasajeros').get();clientesTxt=caja(c.size,'Clientes registrados')}
@@ -813,7 +862,91 @@ function verAdministrador(){
   if(nuevos.length)alerta(nuevos.map(([u,o])=>'⚠️ '+o.c.nombre+' ha cancelado '+o.n+' veces').join('\n')+'\nRevísalo en Avisos.',()=>{for(const[u,o]of nuevos)localStorage['visto_'+u]=o.c.t.toMillis()});
   if(!primera)for(const x of s.docChanges()){const c=x.doc.data();if(x.type==='added'&&c.uid!==yo&&c.tipo!=='pasajero'&&(c.f||'principal')===F)alerta('❌ Servicio cancelado por Unidad '+c.taxi+' ('+c.nombre+')')}
   primera=false},fallo));
- const abrir=id=>()=>{$(id).hidden=false;dibujar()};
+ // Viajes en curso: lista completa en vivo (para la pestaña Viajes)
+ let enCursoDocs=[];
+ subs.push(db.collection('solicitudes').where('estado','==','aceptada').onSnapshot(s=>{enCursoDocs=s.docs.map(x=>x.data({serverTimestamps:'estimate'}));if(vistaActual==='Viajes')viajes()},()=>{}));
+ async function viajes(){
+  const filtro=$('viajesFiltro').value,cajaV=$('listaViajes');cajaV.innerHTML='';
+  if(filtro==='curso'){
+   if(!enCursoDocs.length)return elem('p','Ningún viaje en curso ahora mismo.',cajaV);
+   for(const d of enCursoDocs){const e=elem('div',`<b>Taxi ${esc(d.taxiNum||'')} - ${esc(d.taxiNombre||'')}</b><br>Pasajero: ${esc(d.nombre)}<br>De: ${esc(d.origenTexto)||'punto en el mapa'}<br>A: ${esc(d.destinoTexto)}`,cajaV);e.className='fila'}
+   return}
+  const periodo=$('viajesPeriodo').value,ahoraD=new Date();let desde=null;
+  if(periodo==='hoy')desde=new Date(ahoraD.getFullYear(),ahoraD.getMonth(),ahoraD.getDate());
+  else if(periodo==='semana')desde=new Date(Date.now()-7*DIA);
+  else if(periodo==='mes')desde=new Date(ahoraD.getFullYear(),ahoraD.getMonth(),1);
+  try{
+   let docs=dueno?(await db.collection('historial').where('estado','==',filtro).limit(500).get()).docs.map(x=>x.data())
+    :(await deMiFlota('historial').limit(2000).get()).docs.map(x=>x.data()).filter(x=>x.estado===filtro);
+   if(desde)docs=docs.filter(x=>x.t&&x.t.toMillis()>=desde.getTime());
+   docs.sort((a,b)=>(b.t?b.t.toMillis():0)-(a.t?a.t.toMillis():0));
+   if(!docs.length)return elem('p','Ninguno en este periodo.',cajaV);
+   for(const d of docs.slice(0,300)){const e=elem('div',`<b>Taxi ${esc(d.taxi)}</b>${d.cliente?' · Cliente '+esc(d.cliente):''}<br>${d.t?esc(cuando(d.t.toDate())):''}${d.motivo?'<br>Motivo: '+esc(d.motivo):''}`,cajaV);e.className='fila'}
+  }catch(x){cajaV.innerHTML='<p>No se pudo cargar: '+esc(x.message)+'</p>'}}
+ $('viajesFiltro').onchange=$('viajesPeriodo').onchange=viajes;
+ // Clientes: lista completa (solo administrador principal; flotillas no manejan clientes por separado)
+ async function clientesTab(){
+  const cajaC=$('listaClientes');cajaC.innerHTML='';
+  if(!dueno)return elem('p','Esta sección solo está disponible para el administrador principal.',cajaC);
+  try{
+   const docs=(await db.collection('pasajeros').limit(500).get()).docs;
+   if(!docs.length)return elem('p','Sin clientes registrados.',cajaC);
+   for(const x of docs){const d=x.data(),h=castigos[x.id]&&castigos[x.id].hasta.toDate(),activo=h>new Date();
+    const e=elem('div',`<b>${esc(d.nombre||'(sin nombre)')}</b><br>Tel. ${esc(d.telefono||'')} · ${esc(d.email||'')}${activo?'<br><b>Suspendido hasta '+esc(cuando(h))+'</b>':''}`,cajaC);e.className='fila';
+    const r=db.doc('suspendidos/'+x.id);
+    if(activo)mini(e,'Reactivar',()=>r.delete(),'¿Reactivar a '+(d.nombre||'este cliente')+'?');
+    else for(const[t,dias]of[['Suspender 1 día',1],['Suspender 7 días',7]])mini(e,t,()=>r.set({nombre:d.nombre||'',email:d.email||'',telefono:d.telefono||'',hasta:T.fromMillis(Date.now()+dias*DIA)}),'¿'+t+' a '+(d.nombre||'este cliente')+'?')}
+  }catch(x){cajaC.innerHTML='<p>No se pudo cargar: '+esc(x.message)+'</p>'}}
+ // Logins: quién ha entrado y cuándo
+ async function loginsChoferes(){
+  const caja=$('listaLoginsChoferes');caja.innerHTML='';
+  try{
+   let docs;
+   if(dueno)docs=(await db.collection('logins_choferes').orderBy('t','desc').limit(200).get()).docs.map(x=>x.data());
+   else{docs=(await db.collection('logins_choferes').where('f','==',F).limit(500).get()).docs.map(x=>x.data());
+    docs.sort((a,b)=>(b.t?b.t.toMillis():0)-(a.t?a.t.toMillis():0));docs=docs.slice(0,200)}
+   if(!docs.length)return elem('p','Sin registros todavía.',caja);
+   for(const d of docs)elem('div',`<b>Taxi ${esc(d.taxi)} - ${esc(d.nombre)}</b><br>${d.t?esc(cuando(d.t.toDate())):''}`,caja).className='fila';
+  }catch(x){caja.innerHTML='<p>No se pudo cargar: '+esc(x.message)+'</p>'}}
+ async function loginsClientes(){
+  const caja=$('listaLoginsClientes');caja.innerHTML='';
+  if(!dueno)return elem('p','Esta sección solo está disponible para el administrador principal.',caja);
+  try{
+   const docs=(await db.collection('logins_clientes').orderBy('t','desc').limit(200).get()).docs.map(x=>x.data());
+   if(!docs.length)return elem('p','Sin registros todavía.',caja);
+   for(const d of docs)elem('div',`<b>${esc(d.nombre)}</b><br>${d.t?esc(cuando(d.t.toDate())):''}`,caja).className='fila';
+  }catch(x){caja.innerHTML='<p>No se pudo cargar: '+esc(x.message)+'</p>'}}
+ // Incidencias reportadas por choferes o clientes
+ async function incidenciasTab(){
+  const caja=$('listaIncidencias');caja.innerHTML='';
+  try{
+   let docs;
+   if(dueno)docs=(await db.collection('incidencias').orderBy('t','desc').limit(200).get()).docs;
+   else{docs=(await db.collection('incidencias').where('f','==',F).limit(500).get()).docs;
+    docs.sort((a,b)=>((b.data().t&&b.data().t.toMillis())||0)-((a.data().t&&a.data().t.toMillis())||0));docs=docs.slice(0,200)}
+   if(!docs.length)return elem('p','Sin incidencias.',caja);
+   for(const x of docs){const d=x.data(),e=elem('div',`<b>${d.estado==='abierta'?'🔴':'✅'} ${d.tipo==='chofer'?'Taxi '+esc(d.taxi)+' - '+esc(d.nombre):'Cliente: '+esc(d.nombre)}</b><br>${esc(d.texto)}<br>${d.t?esc(cuando(d.t.toDate())):''}`,caja);e.className='fila';
+    if(d.estado==='abierta')mini(e,'✓ Marcar resuelta',()=>x.ref.update({estado:'resuelta'}));
+    mini(e,'✕ Eliminar',()=>x.ref.delete(),'¿Eliminar esta incidencia?')}
+  }catch(x){caja.innerHTML='<p>No se pudo cargar: '+esc(x.message)+'</p>'}}
+ // Cuenta
+ function cuentaTab(){const caja=$('panelCuenta');caja.innerHTML='';
+  elem('p','Entras con '+esc(auth.currentUser.email)+' ('+(dueno?'Administrador':jefe?'Jefe de flotilla':'Supervisor')+')',caja);
+  const b=document.createElement('button');b.textContent='Cerrar sesión';b.onclick=()=>$('salir').click();caja.append(b)}
+ // Menú lateral del panel de administrador
+ let vistaActual='Inicio';
+ function mostrarSeccion(nombre){vistaActual=nombre;
+  document.querySelectorAll('.secAdmin').forEach(s=>s.hidden=s.id!=='sec'+nombre);
+  document.querySelectorAll('.navA').forEach(b=>b.classList.toggle('activo',b.dataset.sec===nombre));
+  if(nombre==='Viajes')viajes();
+  else if(nombre==='Clientes')clientesTab();
+  else if(nombre==='LoginsChoferes')loginsChoferes();
+  else if(nombre==='LoginsClientes')loginsClientes();
+  else if(nombre==='Incidencias')incidenciasTab();
+  else if(nombre==='Cuenta')cuentaTab()}
+ document.querySelectorAll('#navAdmin .navA').forEach(b=>b.onclick=()=>mostrarSeccion(b.dataset.sec));
+ mostrarSeccion('Inicio');
+ const abrir=id=>()=>{$(id).hidden=false;dibujar();if(id==='admin')mostrarSeccion(vistaActual)};
  $('verAdmin').onclick=abrir('admin');$('verAvisos').onclick=abrir('avisos');
  $('cerrar').onclick=()=>$('admin').hidden=true;$('cerrarAvisos').onclick=()=>$('avisos').hidden=true;
 }
