@@ -41,7 +41,7 @@ h2{color:var(--oro);border-bottom:1px solid var(--linea);padding-bottom:6px}
 <div class="campo"><input id="origen" placeholder="¿Dónde estás?"><button id="mapaOrigen" class="gris">🗺️ Elegir en mapa</button></div>
 <div class="campo"><input id="destino" placeholder="¿A dónde vas?"><button id="mapaDestino" class="gris">🗺️ Elegir en mapa</button></div>
 <button id="solicitar">Solicitar taxi</button></div>
-<div id="estado" hidden><div id="llego" role="alert" hidden></div><h2 id="titulo"></h2><div id="taxi"></div><p id="detalle"></p><p id="eta" role="status"></p><button id="cancelar" class="gris">Cancelar</button></div>
+<div id="estado" hidden><div id="llego" role="alert" hidden></div><h2 id="titulo"></h2><div id="taxi"></div><p id="detalle"></p><p id="eta" role="status"></p><button id="aceptarTarifa" hidden>✅ Aceptar esta tarifa</button><button id="cancelar" class="gris">Cancelar</button></div>
 <p id="aviso" role="status"></p><button id="cuenta" aria-label="Mi cuenta" hidden>👤</button>
 <div id="menu" hidden><h2>Mi cuenta</h2><div id="datos" hidden><img id="fotoGrande" alt="Mi foto" hidden><label>Foto de perfil<input id="foto" type="file" accept="image/*"></label><p id="micorreo"></p><label>Nombre<input id="edNombre"></label><label>Teléfono<input id="edTelefono" type="tel"></label>
 <label>Colonia<input id="edColonia"></label><label>Dirección de casa<input id="edCasa"></label>
@@ -139,9 +139,17 @@ function estimar(d){const activo=d&&d.estado==='aceptada'&&d.aviso!=='afuera',cl
 function mostrar(d){window.conServicio=!!d&&(d.estado==='buscando'||d.estado==='aceptada');window.NaviApp&&NaviApp.activo(!!d&&(d.estado==='buscando'||d.estado==='aceptada'));clearTimeout(reloj);avisar(d);estimar(d);
  if(!d||d.estado==='terminada'||d.estado==='cancelada'){vista('pedir');if(d&&d.estado==='cancelada')decir('El servicio se canceló.');prepararMapa();return}
  decir('');vista('estado');
- if(d.estado==='buscando'){$('titulo').textContent='Buscando el taxi más cercano...';$('taxi').textContent='';$('detalle').textContent='Deja esta página abierta.';
+ $('aceptarTarifa').hidden=!(d.estado==='buscando'&&d.oferta);
+ if(d.estado==='buscando'&&d.oferta){$('titulo').textContent='Un taxi te propone una tarifa';$('taxi').textContent='$'+d.oferta.monto;
+  $('detalle').textContent=(d.oferta.taxiNombre||'Un chofer')+' puede hacer tu viaje por este precio. Si aceptas, ese taxi vendrá por ti.'}
+ else if(d.estado==='buscando'){$('titulo').textContent='Buscando el taxi más cercano...';$('taxi').textContent='';$('detalle').textContent='Deja esta página abierta.';
   const queda=300000-(d.t?Date.now()-d.t.toMillis():0);reloj=setTimeout(async()=>{await cancelar();decir('No hubo taxi disponible. Intenta otra vez.')},Math.max(0,queda))}
- else{$('titulo').textContent='Va en camino tu taxi';$('taxi').textContent=d.taxiNum;$('detalle').textContent=d.taxiNombre+' · Placas '+d.placas}}
+ else{$('titulo').textContent='Va en camino tu taxi';$('taxi').textContent=d.taxiNum;$('detalle').textContent=d.taxiNombre+' · Placas '+d.placas+(d.tarifa?' · Tarifa acordada: $'+d.tarifa:'')}}
+$('aceptarTarifa').onclick=async()=>{try{
+ await db.runTransaction(async t=>{const ref=db.doc('solicitudes/'+yo),d=(await t.get(ref)).data();
+  if(!d||d.estado!=='buscando'||!d.oferta)throw new Error('Esa tarifa ya no está disponible.');
+  t.update(ref,{estado:'aceptada',taxi:d.oferta.taxi,taxiNum:d.oferta.taxiNum,taxiNombre:d.oferta.taxiNombre,placas:d.oferta.placas,tarifa:d.oferta.monto})})
+ }catch(x){alert(x.message)}};
 
 let modo,meta,marcaMeta;
 function prepararMapa(){if(mapa)return mapa.invalidateSize();

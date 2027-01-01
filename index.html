@@ -6,7 +6,7 @@
 *{box-sizing:border-box}html,body{margin:0;height:100%;font:16px system-ui,sans-serif;background:#0a3d73;color:#fff}
 #mapa{position:fixed;inset:0}
 .caja{position:fixed;z-index:1000;background:#1e2329;padding:10px}
-#login,#admin,#avisos,#menu{inset:0;overflow:auto;z-index:2000;padding:24px}
+#login,#admin,#avisos,#menu,#ajustes,#misviajes{inset:0;overflow:auto;z-index:2000;padding:24px}
 #top{top:0;left:0;right:0;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 input,select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #667;margin:3px 0}
 #login input{width:100%}button{background:#1e78c9;color:#fff;border:0;font-weight:700}
@@ -23,10 +23,11 @@ input,select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid
 .stat.negro{background:linear-gradient(135deg,#343a42,#14171b);border-color:#14171b}
 .stat.beige{background:linear-gradient(135deg,#e7dcc6,#b9ab8c);border-color:#b9ab8c}
 .stat.beige b,.stat.beige span{color:#2a2414}
-.navA{background:var(--campo);color:var(--texto);border:1px solid var(--linea);padding:8px 12px;font-size:.85rem;border-radius:10px;font-weight:400}
-.navA.activo{background:var(--oro);color:#1a1303;border-color:var(--oro);font-weight:700}
-@media(min-width:760px){#navAdmin{flex-direction:column;position:fixed;top:70px;left:24px;width:190px}.navA{text-align:left}
- #admin{padding-left:236px}
+.navA,.navJ{background:var(--campo);color:var(--texto);border:1px solid var(--linea);padding:8px 12px;font-size:.85rem;border-radius:10px;font-weight:400}
+.navA.activo,.navJ.activo{background:var(--oro);color:#1a1303;border-color:var(--oro);font-weight:700}
+#navAjustes{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+@media(min-width:760px){#navAdmin,#navAjustes{flex-direction:column;position:fixed;top:70px;left:24px;width:190px}.navA,.navJ{text-align:left}
+ #admin,#ajustes{padding-left:236px}
  /* Solo en navegador de escritorio: la portada de inicio de sesión no se estira a lo ancho */
  #login{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:33vw;min-width:360px;max-width:460px;max-height:86vh;border-radius:24px;box-shadow:0 20px 60px #0008}}
 #anulado{position:fixed;left:14px;right:14px;top:30%;z-index:3000;background:#e5443a;color:#fff;border-radius:18px;padding:20px;text-align:center;font-size:1.35rem;font-weight:700;box-shadow:0 10px 40px #000a}
@@ -151,18 +152,31 @@ body.full #controles #full{border:2px solid var(--oro);color:var(--oro);opacity:
 <h2>Mi perfil</h2><img id="fotoGrande" alt="Mi foto" hidden><label>Cambiar foto <input type="file" id="foto" accept="image/*"></label><div id="perfil" style="white-space:pre-line"></div>
 </div>
 <div id="ajustes" class="caja" hidden><button id="cerrarAjustes">Volver al mapa</button>
-<h2>🔊 Ajustes de sonido</h2>
+<nav id="navAjustes">
+<button class="navJ" id="navJViajes">🚕 Viajes</button>
+<button class="navJ" data-secj="Sonido">🔊 Ajustes de sonido</button>
+<button class="navJ" data-secj="Mapa">🗺️ Mapa y pantalla</button>
+<button class="navJ" data-secj="Corte">✂️ Corte</button>
+<button class="navJ" data-secj="Actualizacion">🔄 Actualización</button>
+<button class="navJ" id="navJAdmin" data-secj="Admin" hidden>🛠️ Administración</button>
+</nav>
+<div id="secjSonido" class="secAjustes"><h2>🔊 Ajustes de sonido</h2>
 <label><input type="checkbox" id="silencio"> Silenciar sonidos</label><br>
 <label>Volumen <input type="range" id="volumen" min="0" max="1" step="0.1"></label><br>
 <label class="aj">Tono al recibir un viaje<select id="tono_entrante"><option value="ninguno">Desactivado</option><option value="elegante">Elegante</option><option value="campana">Campana</option><option value="clasico">Clásico</option></select></label>
-<h2>🗺️ Mapa y pantalla</h2>
+<button id="elegirSonido">📱 Elegir sonido del dispositivo</button>
+<label><input type="checkbox" id="vibrar" checked> Vibrar al recibir un viaje</label><br>
+<button id="probarSonido">▶️ Probar sonido</button>
+</div>
+<div id="secjMapa" class="secAjustes" hidden><h2>🗺️ Mapa y pantalla</h2>
 <label><input type="checkbox" id="pantalla"> Mantener pantalla encendida</label><br>
 <label class="aj">Mapa<select id="nitido"><option value="1">Nítido</option><option value="0">Letras grandes</option></select></label>
 <label class="aj">Modo noche<select id="noche"><option value="auto">Automático (7 pm a 7 am)</option><option value="si">Siempre</option><option value="no">Apagado</option></select></label>
 <button id="centrar">Centrar mapa en mí</button>
-<h2>✂️ Corte</h2><button id="agregarCorte">➕ Agregar corte</button><div id="misCortes"></div>
-<h2>🔄 Actualización</h2><div id="miActualizacion"></div><button id="verificarActualizacion">Buscar actualización</button>
-<div id="soloAdmin" hidden><h2>🛠️ Administración</h2><button id="abrirAdmin">Panel de administración</button></div>
+</div>
+<div id="secjCorte" class="secAjustes" hidden><h2>✂️ Corte</h2><button id="agregarCorte">➕ Agregar corte</button><div id="misCortes"></div></div>
+<div id="secjActualizacion" class="secAjustes" hidden><h2>🔄 Actualización</h2><div id="miActualizacion"></div><button id="verificarActualizacion">Buscar actualización</button></div>
+<div id="secjAdmin" class="secAjustes" hidden><h2>🛠️ Administración</h2><button id="abrirAdmin">Panel de administración</button></div>
 </div>
 <div id="misviajes" class="caja" hidden><button id="cerrarMisViajes">Volver al mapa</button>
 <h2>🚕 Mis viajes</h2><label class="aj">Periodo<select id="misViajesPeriodo"><option value="hoy">Hoy</option><option value="semana">Esta semana</option><option value="mes">Este mes</option><option value="todo">Todo</option></select></label><div id="misViajes"></div>
@@ -349,21 +363,33 @@ function menu(d,latir){
  caja.after(bInc);
 }
 
-// Menú: Ajustes (sonido, mapa y pantalla, mis viajes, corte, actualización)
+// Menú 1: Ajustes (lista a la izquierda, contenido a la derecha: Viajes, sonido, mapa y pantalla, corte, actualización)
+function mostrarSeccionJ(nombre){
+ document.querySelectorAll('.secAjustes').forEach(s=>s.hidden=s.id!=='secj'+nombre);
+ document.querySelectorAll('#navAjustes .navJ').forEach(b=>b.classList.toggle('activo',b.dataset.secj===nombre));
+}
 function ajustesChofer(){
- $('btnAjustes').onclick=()=>$('ajustes').hidden=false;
+ $('btnAjustes').onclick=()=>{$('ajustes').hidden=false;mostrarSeccionJ('Sonido')};
  $('cerrarAjustes').onclick=()=>$('ajustes').hidden=true;
+ document.querySelectorAll('#navAjustes [data-secj]').forEach(b=>b.onclick=()=>mostrarSeccionJ(b.dataset.secj));
+ $('navJViajes').onclick=()=>{$('ajustes').hidden=true;$('misviajes').hidden=false};
  audio.muted=$('silencio').checked=localStorage.silencio==='1';
  audio.volume=$('volumen').value=localStorage.volumen||1;
  $('silencio').onchange=e=>{audio.muted=e.target.checked;localStorage.silencio=audio.muted?'1':'0'};
  $('volumen').oninput=e=>{audio.volume=localStorage.volumen=e.target.value};
  $('tono_entrante').value=estilo();$('tono_entrante').onchange=()=>{localStorage.tono_entrante=$('tono_entrante').value;tono()};
+ // Elegir sonido del dispositivo y probar: solo tienen sentido dentro de la app (la notificación es nativa)
+ $('elegirSonido').hidden=$('probarSonido').hidden=!window.NaviApp;
+ $('elegirSonido').onclick=()=>window.NaviApp&&NaviApp.elegirSonido();
+ $('probarSonido').onclick=()=>window.NaviApp&&NaviApp.probar(2);
+ $('vibrar').checked=localStorage.vibrar!=='0';
+ $('vibrar').onchange=e=>{localStorage.vibrar=e.target.checked?'1':'0';window.NaviApp&&NaviApp.vibrar&&NaviApp.vibrar(e.target.checked)};
  let candado;const despierta=async()=>{if(window.NaviApp)return NaviApp.pantalla($('pantalla').checked);try{if($('pantalla').checked)candado=await navigator.wakeLock.request('screen');else if(candado)await candado.release()}catch(x){fallo(x)}};
  $('pantalla').onchange=despierta;
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if($('pantalla').checked)despierta();if(viaje)noDormir(true)}});
  $('nitido').value=localStorage.nitido||'1';$('nitido').onchange=e=>{localStorage.nitido=e.target.value;ponerCapa()};
  $('centrar').onclick=()=>{if(pos){mapa.setView(pos,15);$('ajustes').hidden=true}};
- $('soloAdmin').hidden=!admin;
+ $('navJAdmin').hidden=!admin;
  $('abrirAdmin').onclick=()=>{$('ajustes').hidden=true;$('admin').hidden=false};
  misCortes();
  $('btnMisViajes').onclick=()=>$('misviajes').hidden=false;
@@ -570,16 +596,18 @@ function supervisores(){if(!dueno)return;
  subs.push(db.collection('supervisores').onSnapshot(s=>{l.textContent='';s.forEach(x=>{const f=document.createElement('button');f.textContent=x.id+'  ✕';
   f.onclick=()=>confirm('¿Quitar el rol de administrador a '+x.id+'?')&&x.ref.delete().catch(fallo);l.append(f)})},()=>{}))}
 
-// Servicios de pasajeros: primero el taxi más cercano; cada 20 s se suma el siguiente
-const ESPERA=20000,JUNTAR=4000;
+// Servicios de pasajeros: se reparten por rango de distancia (más cerca, antes)
+const BANDA1=1300,BANDA2=2500,ESPERA1=5000,ESPERA2=25000,ESPERA3=50000;
 function servicios(latir){
- let abiertas={},mias={};const vistas=new Set(),ocultas=new Set(),apuntado={};let firma='';
+ let abiertas={},mias={};const vistas=new Set(),ocultas=new Set(),apuntado={};let firma='',ultimoConteo=-1;
  const ref=i=>db.doc('solicitudes/'+i),edad=d=>d.t?Date.now()-d.t.toMillis():0;
  const leer=(s,donde)=>s.forEach(x=>donde[x.id]=x.data({serverTimestamps:'estimate'}));
  subs.push(db.collection('solicitudes').where('estado','==','buscando').onSnapshot(s=>{abiertas={};leer(s,abiertas);revisar()},fallo));
  const propios=new Set();// servicios que cerró el propio operador
  subs.push(db.collection('solicitudes').where('taxi','==',yo).onSnapshot(s=>{const antes=mias;mias={};leer(s,mias);
-  for(const i in mias){const a=antes[i],n=mias[i];if(a&&a.estado==='aceptada'&&n.estado==='cancelada'&&!propios.has(i+n.viaje))anulado(n.nombre)}
+  for(const i in mias){const a=antes[i],n=mias[i];if(a&&a.estado==='aceptada'&&n.estado==='cancelada'&&!propios.has(i+n.viaje))anulado(n.nombre);
+   // El pasajero aceptó la tarifa que le mandamos: este servicio ya es nuestro
+   if((!a||a.estado!=='aceptada')&&n.estado==='aceptada'){$('libre').checked=false;latir()}}
   revisar()},fallo));
  function anulado(nombre){const c=document.createElement('div'),b=document.createElement('button');c.id='anulado';c.setAttribute('role','alert');
   c.textContent='❌ Servicio cancelado por el pasajero'+(nombre?' ('+nombre+')':'');b.textContent='Entendido';b.onclick=()=>c.remove();c.append(b);
@@ -593,12 +621,15 @@ function servicios(latir){
    if(edad(d)>600000)continue;
    if(c[yo]===undefined){if(!apuntado[clave]){apuntado[clave]=true;
      ref(i).update(new firebase.firestore.FieldPath('candidatos',yo),Math.round(mapa.distance(pos,d.origen))).catch(x=>{delete apuntado[clave];fallo(x)})}continue}
-   const antes=Object.keys(c).filter(u=>c[u]<c[yo]||c[u]===c[yo]&&u<yo).length;
-   if(!vistas.has(clave)){if(edad(d)<JUNTAR+antes*ESPERA)continue;vistas.add(clave);sonar();window.NaviApp&&NaviApp.avisar('🚕 Piden taxi',(d.nombre||'')+' · '+(d.origenTexto||'ver en el mapa'))}
+   const espera=c[yo]<=BANDA1?ESPERA1:c[yo]<=BANDA2?ESPERA2:ESPERA3;
+   if(!vistas.has(clave)){if(edad(d)<espera)continue;vistas.add(clave);sonar();window.NaviApp&&NaviApp.avisar('🚕 Piden taxi',(d.nombre||'')+' · '+(d.origenTexto||'ver en el mapa'))}
+   if(d.oferta&&d.oferta.taxi!==yo)continue;// ya mandó tarifa otro chofer
    if(!ocultas.has(clave))lista.push([i,d,false,c[yo]])}
   dibujar(lista);
-  const activo=lista.some(x=>x[2]);if(activo!==enServicio){enServicio=activo;publicar()}}
- function sonar(){navigator.vibrate&&navigator.vibrate([400,200,400]);tono('elegante');setTimeout(()=>tono('elegante'),500)}
+  const activo=lista.some(x=>x[2]);if(activo!==enServicio){enServicio=activo;publicar()}
+  const conteo=Object.keys(abiertas).length;
+  if(conteo!==ultimoConteo){ultimoConteo=conteo;window.NaviApp&&NaviApp.solicitudes(conteo)}}
+ function sonar(){if(localStorage.vibrar!=='0')navigator.vibrate&&navigator.vibrate([400,200,400]);tono('elegante');setTimeout(()=>tono('elegante'),500)}
  let chico=false,clientes=[],ultimaLista=[];
  function dibujar(lista){
   const nueva=JSON.stringify(lista.map(([i,d,m])=>[i,d.viaje,m]));if(nueva===firma)return;firma=nueva;$('sols').innerHTML='';
@@ -621,16 +652,23 @@ function servicios(latir){
     boton('Terminar',()=>cerrar(i,'terminada'));boton('Cancelar',()=>{if(!confirm('¿Cancelar este servicio?'))return;
      pedirMotivo(['El pasajero no estaba','No pude llegar','Se tardó demasiado','Problema con el vehículo'],m=>cerrar(i,'cancelada',m),
       detalle=>db.collection('incidencias').add({tipo:'chofer',uid:yo,nombre:String(miDoc.nombre),taxi:String(miDoc.taxi),texto:'Al cancelar un viaje: '+detalle,estado:'abierta',t:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{}))})}
-   else{boton('Aceptar',()=>aceptar(i,d.viaje));boton('Ocultar',()=>{ocultas.add(i+d.viaje);revisar()})}
+   else if(d.oferta&&d.oferta.taxi===yo){e.innerHTML+=`<b>Tarifa enviada: $${esc(String(d.oferta.monto))}</b> · esperando respuesta del pasajero<br>`}
+   else{boton('💲 Enviar tarifa',()=>ofertar(i,d.viaje));boton('Ocultar',()=>{ocultas.add(i+d.viaje);revisar()})}
    $('sols').append(e)}
   const poner=v=>{chico=v;titulo();$('sols').querySelectorAll('.sol').forEach(x=>x.hidden=v)};
   plegar.onclick=()=>poner(!chico);
   $('sols').querySelectorAll('.sol button').forEach(b=>{if(b.textContent.startsWith('Ir '))b.addEventListener('click',()=>poner(true))})}
- async function aceptar(i,viaje){try{
+ async function ofertar(i,viaje){
+  const monto=prompt('¿Cuánto le vas a cobrar a este pasajero por el servicio? (solo el número, en pesos)');
+  if(monto===null)return;
+  const n=Number(monto);
+  if(!n||n<=0){alert('Escribe un monto válido, mayor a 0.');return}
+  try{
    await db.runTransaction(async t=>{const d=(await t.get(ref(i))).data();
     if(!d||d.estado!=='buscando'||d.viaje!==viaje)throw new Error('Ese servicio ya no está disponible.');
-    t.update(ref(i),{estado:'aceptada',taxi:yo,taxiNum:String(miDoc.taxi),taxiNombre:String(miDoc.nombre),placas:String(miDoc.placas||'')})});
-   $('libre').checked=false;latir()}catch(x){fallo(x)}}
+    if(d.oferta)throw new Error('Otro chofer ya le mandó su tarifa primero a este pasajero.');
+    t.update(ref(i),{oferta:{taxi:yo,taxiNum:String(miDoc.taxi),taxiNombre:String(miDoc.nombre),placas:String(miDoc.placas||''),monto:n,t:firebase.firestore.FieldValue.serverTimestamp()}})});
+  }catch(x){alert(x.message)}}
  async function cerrar(i,estado,motivo){const s=mias[i];if(s)propios.add(i+s.viaje);try{await ref(i).update({estado});
   // Las cancelaciones del operador quedan anotadas para el administrador, junto con el motivo
   if(estado==='cancelada')db.collection('cancelaciones').add({uid:yo,taxi:String(miDoc.taxi),nombre:String(miDoc.nombre),cliente:String(s&&s.nombre||''),motivo:motivo||'',t:firebase.firestore.FieldValue.serverTimestamp()}).catch(fallo);
