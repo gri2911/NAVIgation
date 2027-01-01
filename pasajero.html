@@ -3,26 +3,28 @@
 <title>SATELITAXI</title><meta name="theme-color" content="#050b18">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-*{box-sizing:border-box}body{margin:0;padding:18px;font:16px system-ui,sans-serif;background:#0d1420;color:#f4f1ea;color-scheme:dark}
-h1{color:#f2b83b;margin:6px 0 16px}input,button{font:inherit;width:100%;padding:14px;margin:6px 0;border-radius:12px}
-input{background:#1d283b;color:#f4f1ea;border:1px solid #2c3a52}button{background:#f2b83b;color:#1a1303;border:0;font-weight:700}
-button.gris{background:#1d283b;color:#f4f1ea}#mapa{height:38vh;border-radius:14px;margin:8px 0}[hidden]{display:none!important}
-#taxi{font-size:3rem;color:#f2b83b;margin:8px 0}
+:root{color-scheme:dark;--fondo:#050b18;--panel:#0d1830;--campo:#14234a;--linea:#25407a;--oro:#e5372b;--texto:#fff}
+*{box-sizing:border-box}body{margin:0;padding:18px;font:16px system-ui,sans-serif;background:var(--fondo);color:var(--texto);color-scheme:dark}
+h1{color:var(--oro);margin:6px 0 16px}input,button{font:inherit;width:100%;padding:14px;margin:6px 0;border-radius:12px}
+input{background:var(--campo);color:var(--texto);border:1px solid var(--linea)}button{background:var(--oro);color:#1a1303;border:0;font-weight:700}
+button.gris{background:var(--campo);color:var(--texto);border:1px solid var(--linea)}#mapa{height:38vh;border-radius:14px;margin:8px 0}[hidden]{display:none!important}
+#taxi{font-size:3rem;color:var(--oro);margin:8px 0}
 button:active{transform:scale(.95);filter:brightness(1.35)}
 button.tocado{animation:tocado .6s}
-@keyframes tocado{0%,50%{background:#fff;color:#1a1303;box-shadow:0 0 0 5px #fff9}25%,75%{background:#f2b83b;color:#1a1303;box-shadow:0 0 0 2px #f2b83b}}
-#cuenta{position:fixed;top:14px;right:14px;width:46px;height:46px;margin:0;padding:0;border-radius:50%;background:#1d283b;border:2px solid #f2b83b;z-index:2001}
-#menu{position:fixed;inset:0;z-index:2000;background:#0d1420;padding:70px 18px 18px;overflow:auto}
-.spam{border:2px solid #f2b83b;border-radius:14px;padding:14px;background:#1d283b}.spam b{color:#f2b83b}
+@keyframes tocado{0%,50%{background:#fff;color:#1a1303;box-shadow:0 0 0 5px #fff9}25%,75%{background:var(--oro);color:#fff;box-shadow:0 0 0 2px var(--oro)}}
+#cuenta{position:fixed;top:14px;right:14px;width:46px;height:46px;margin:0;padding:0;border-radius:50%;background:var(--campo);border:2px solid var(--oro);z-index:2001}
+#menu{position:fixed;inset:0;z-index:2000;background:var(--fondo);padding:70px 18px 18px;overflow:auto}
+.spam{border:2px solid var(--oro);border-radius:14px;padding:14px;background:var(--panel)}.spam b{color:var(--oro)}
 .campo{display:flex;gap:8px;align-items:center}.campo input{flex:1;min-width:0}
 .campo button{width:auto;flex:none;padding:14px 10px;font-size:.85rem}
-#fijar{background:#22a565;color:#fff}#guia{color:#f2b83b;font-weight:700;margin:6px 0}
+#fijar{background:#22a565;color:#fff}#guia{color:var(--oro);font-weight:700;margin:6px 0}
 #cuenta{background-size:cover;background-position:center}
-#fotoGrande{display:block;width:120px;height:120px;border-radius:50%;border:3px solid #f2b83b;object-fit:cover;margin-bottom:8px}
+#fotoGrande{display:block;width:120px;height:120px;border-radius:50%;border:3px solid var(--oro);object-fit:cover;margin-bottom:8px}
 #llego{background:#22a565;color:#fff;border-radius:16px;padding:18px;font-size:1.5rem;font-weight:700;text-align:center;animation:pulso 1s ease-in-out 5}
 @keyframes pulso{50%{transform:scale(1.04);box-shadow:0 0 0 8px #22a56566}}
-#eta{font-size:1.3rem;font-weight:700;color:#f2b83b}#eta:empty{display:none}
-body.noche .leaflet-tile{filter:url(#mapaNoche)}body.noche .leaflet-container{background:#1b2a40}
+#eta{font-size:1.3rem;font-weight:700;color:var(--oro)}#eta:empty{display:none}
+body.noche .leaflet-tile{filter:url(#mapaNoche)}body.noche .leaflet-container{background:var(--panel)}
+h2{color:var(--oro);border-bottom:1px solid var(--linea);padding-bottom:6px}
 </style></head><body>
 <h1>SATELITAXI</h1>
 <div id="acceso">
