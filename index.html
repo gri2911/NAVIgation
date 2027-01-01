@@ -1,15 +1,15 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>STX CHOFER</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#050b18">
+<title>STX CHOFER</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0a3d73">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-*{box-sizing:border-box}html,body{margin:0;height:100%;font:16px system-ui,sans-serif;background:#1e2329;color:#fff}
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:16px system-ui,sans-serif;background:#0a3d73;color:#fff}
 #mapa{position:fixed;inset:0}
 .caja{position:fixed;z-index:1000;background:#1e2329;padding:10px}
 #login,#admin,#avisos,#menu{inset:0;overflow:auto;z-index:2000;padding:24px}
 #top{top:0;left:0;right:0;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 input,select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #667;margin:3px 0}
-#login input{width:100%}button{background:#ffc400;color:#1e2329;border:0;font-weight:700}
+#login input{width:100%}button{background:#1e78c9;color:#fff;border:0;font-weight:700}
 [hidden]{display:none!important}
 .fila{border-bottom:1px solid #445;padding:10px 0}
 .stat{background:var(--campo);border:1px solid var(--linea);border-radius:14px;padding:12px 16px;min-width:120px}
@@ -22,13 +22,13 @@ input,select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid
 #anulado button{display:block;width:100%;margin-top:14px;background:#fff;color:#111}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&display=swap">
 <style>
-:root{color-scheme:dark;--fondo:#0d1420;--panel:#141d2d;--campo:#1d283b;--linea:#2c3a52;--oro:#f2b83b;--texto:#f4f1ea}
+:root{color-scheme:dark;--fondo:#0a3d73;--panel:#0d3366;--campo:#124a8f;--linea:#2f86dd;--oro:#e5372b;--azul:#1e88e5;--texto:#fff}
 html,body{background:var(--fondo);color:var(--texto);font-family:Barlow,system-ui,sans-serif}
-.caja{background:rgba(20,29,45,.96)}
+.caja{background:rgba(13,51,102,.96)}
 h1{font-size:2.4rem;color:var(--oro);margin:24px 0 18px}h2{font-size:1.15rem;color:var(--oro);border-bottom:1px solid var(--linea);padding-bottom:6px}
 input,select{font:inherit;background:var(--campo);color:var(--texto);border:1px solid var(--linea);border-radius:12px;padding:12px 14px}
 input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--oro);outline-offset:2px}
-button{font:700 1rem Barlow,system-ui,sans-serif;background:var(--oro);color:#1a1303;border-radius:12px;padding:12px 16px}
+button{font:700 1rem Barlow,system-ui,sans-serif;background:var(--azul);color:#fff;border-radius:14px;padding:12px 16px;box-shadow:0 3px 0 #0a3d73}
 button:active{filter:brightness(.85)}
 #login button,#perfil button{width:100%;margin-top:8px}
 #salir,#salir0,#cerrar,#cerrarAvisos,#cerrarMenu,#centrar,#verMenu{background:var(--campo);color:var(--texto);border:1px solid var(--linea)}
@@ -75,13 +75,14 @@ button.mini{padding:6px 10px;margin:8px 6px 0 0;font-size:.8rem;border-radius:8p
 #nav{zoom:.85}
 button:active{transform:scale(.95);filter:brightness(1.35)}
 button.tocado{animation:tocado .6s}
-@keyframes tocado{0%,50%{background:#fff;color:#1a1303;box-shadow:0 0 0 5px #fff9}25%,75%{background:#f2b83b;color:#1a1303;box-shadow:0 0 0 2px #f2b83b}}
-:root{--oro:#ffc400;--fondo:#081226;--panel:#0f1c38;--campo:#172a50;--linea:#2e4a82}
-.caja{background:rgba(15,28,56,.97)}input[type=checkbox]:checked{background-color:#00c853}
+@keyframes tocado{0%,50%{background:#fff;color:#0a3d73;box-shadow:0 0 0 5px #fff9}25%,75%{background:#1e88e5;color:#fff;box-shadow:0 0 0 2px #1e88e5}}
+:root{--oro:#e5372b;--azul:#1e88e5;--fondo:#0a3d73;--panel:#0d3366;--campo:#124a8f;--linea:#2f86dd}
+.caja{background:rgba(13,51,102,.97)}input[type=checkbox]:checked{background-color:#00c853}
 #terminar{background:#ff2d20}.aj{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0}
 body.noche .leaflet-tile{filter:url(#mapaNoche)}body.noche .leaflet-container{background:#1b2a40}body.noche button{filter:brightness(.88)}
-:root{--fondo:#050b18;--panel:#0d1830;--campo:#14234a;--linea:#25407a;--oro:#e5372b;--texto:#fff}
-html,body,#login,#menu,#ajustes,#admin,#avisos{background:#050b18}#top,#nav,#elige{background:rgba(9,17,37,.97)}
+:root{--fondo:#0a3d73;--panel:#0d3366;--campo:#124a8f;--linea:#2f86dd;--oro:#e5372b;--azul:#1e88e5;--texto:#fff}
+html,#login,#menu,#ajustes,#admin,#avisos{background:var(--fondo)}#top,#nav,#elige{background:rgba(10,45,85,.97)}
+body{background:radial-gradient(ellipse 120% 60% at 50% -10%,#3aa3ef 0%,#1464ad 35%,var(--fondo) 70%) fixed}
 input[type=checkbox]:checked{background-color:#2979ff!important}
 #menu label,#menu .aj,#ajustes label,#ajustes .aj{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--linea);border-radius:14px;padding:12px 14px;margin:8px 0}
 #menu #perfil label{display:block}#menu br,#ajustes br{display:none}#menu h2,#ajustes h2{margin-top:26px}#menu select,#ajustes select{max-width:55%}
@@ -123,7 +124,7 @@ body.full #controles #full{border:2px solid var(--oro);color:var(--oro);opacity:
 <label><input type="checkbox" id="visible"> Visible a compañeros</label>
 <label><input type="checkbox" id="libre" checked> Disponible</label>
 <label id="lblTodos" hidden><input type="checkbox" id="verTodos"> 📍 Ver todos</label>
-<button id="verAdmin" hidden>Operadores</button><button id="verAvisos" hidden>Avisos</button>
+<button id="verAdmin" hidden>ADMINISTRACION</button><button id="verAvisos" hidden>Avisos</button>
 <input id="destino" placeholder="Destino" style="flex:1;min-width:120px"><button id="ruta">Ir</button></div>
 <div id="sols"></div>
 <div id="elige" class="caja" hidden><b id="hacia"></b><button id="enApp">➤ Ir</button><button id="gmaps">🗺️ Maps</button><button id="cancelar" aria-label="Cerrar">✕</button></div>
@@ -154,7 +155,7 @@ body.full #controles #full{border:2px solid var(--oro);color:var(--oro);opacity:
 <div id="admin" class="caja" hidden>
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><button id="cerrar">‹ Mapa</button><b style="color:var(--oro)">STX Admin</b><span style="width:56px"></span></div>
 <nav id="navAdmin" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">
-<button class="navA" data-sec="Inicio">🏠 Inicio</button>
+<button class="navA" data-sec="Inicio">🏠 Panel principal</button>
 <button class="navA" data-sec="Viajes">🚕 Viajes</button>
 <button class="navA" data-sec="Choferes">🪪 Choferes</button>
 <button class="navA" data-sec="Clientes">👥 Clientes</button>
@@ -669,7 +670,7 @@ function verAdministrador(){
    titulo(caja,t,grupo.length);if(!grupo.length)elem('p','Ninguno.',caja);
    for(const{u,d}of grupo){const g=gente[u],e=elem('div',`${g&&String(g.foto).startsWith('data:image/jpeg;base64,')?`<img src="${esc(g.foto)}" alt="" width="44" height="44" style="border-radius:50%;float:right">`:''}<b>Taxi ${esc(d.taxi)} - ${esc(d.nombre)}</b><br>Placas ${esc(d.placas)} · ${esc(d.telefono)}<br>${esc(d.email)}<br>${castigado(d)?'Suspendido hasta '+esc(cuando(d.suspendidoHasta.toDate())):t==='Activos'?(g&&enLinea(g)?(g.libre?'🟢 En línea, disponible':'🔴 En línea, ocupado'):'⚪ Desconectado'):''}<br>`,caja);
     e.className='fila';botones(e,u,d)}}
-  $('verAdmin').textContent=nuevos.length?`Operadores (${nuevos.length})`:'Operadores'}
+  $('verAdmin').textContent=nuevos.length?`ADMINISTRACION (${nuevos.length})`:'ADMINISTRACION'}
  function avisos(){const porUid=lista=>{const g={};for(const c of lista)(g[c.uid]=g[c.uid]||{c,n:0,camino:0,u:c.uid}).n++,c.enCamino&&g[c.uid].camino++;return g};
   const cambios=usuarios.filter(x=>x.d.porRevisar&&x.d.anterior),
    chof=Object.values(porUid(cancel.filter(c=>c.tipo!=='pasajero'))).sort((a,b)=>b.n-a.n),

@@ -1,17 +1,17 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>SATELITAXI</title><meta name="theme-color" content="#050b18">
+<title>SATELITAXI</title><meta name="theme-color" content="#0a3d73">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-:root{color-scheme:dark;--fondo:#050b18;--panel:#0d1830;--campo:#14234a;--linea:#25407a;--oro:#e5372b;--texto:#fff}
-*{box-sizing:border-box}body{margin:0;padding:18px;font:16px system-ui,sans-serif;background:var(--fondo);color:var(--texto);color-scheme:dark}
-h1{color:var(--oro);margin:6px 0 16px}input,button{font:inherit;width:100%;padding:14px;margin:6px 0;border-radius:12px}
-input{background:var(--campo);color:var(--texto);border:1px solid var(--linea)}button{background:var(--oro);color:#1a1303;border:0;font-weight:700}
-button.gris{background:var(--campo);color:var(--texto);border:1px solid var(--linea)}#mapa{height:38vh;border-radius:14px;margin:8px 0}[hidden]{display:none!important}
+:root{color-scheme:dark;--fondo:#0a3d73;--panel:#0d3366;--campo:#124a8f;--linea:#2f86dd;--oro:#e5372b;--azul:#1e88e5;--texto:#fff}
+*{box-sizing:border-box}body{margin:0;padding:18px;font:16px system-ui,sans-serif;background:radial-gradient(ellipse 120% 60% at 50% -10%,#3aa3ef 0%,#1464ad 35%,var(--fondo) 70%) fixed;color:var(--texto);color-scheme:dark}
+h1{color:var(--oro);margin:6px 0 16px;font-weight:800;letter-spacing:.5px}input,button{font:inherit;width:100%;padding:14px;margin:6px 0;border-radius:14px}
+input{background:var(--campo);color:var(--texto);border:1px solid var(--linea)}button{background:var(--azul);color:#fff;border:0;font-weight:700;box-shadow:0 3px 0 #0a3d73}
+button.gris{background:var(--campo);color:var(--texto);border:1px solid var(--linea);box-shadow:none}#mapa{height:38vh;border-radius:14px;margin:8px 0}[hidden]{display:none!important}
 #taxi{font-size:3rem;color:var(--oro);margin:8px 0}
 button:active{transform:scale(.95);filter:brightness(1.35)}
 button.tocado{animation:tocado .6s}
-@keyframes tocado{0%,50%{background:#fff;color:#1a1303;box-shadow:0 0 0 5px #fff9}25%,75%{background:var(--oro);color:#fff;box-shadow:0 0 0 2px var(--oro)}}
+@keyframes tocado{0%,50%{background:#fff;color:#0a3d73;box-shadow:0 0 0 5px #fff9}25%,75%{background:var(--azul);color:#fff;box-shadow:0 0 0 2px var(--azul)}}
 #cuenta{position:fixed;top:14px;right:14px;width:46px;height:46px;margin:0;padding:0;border-radius:50%;background:var(--campo);border:2px solid var(--oro);z-index:2001}
 #menu{position:fixed;inset:0;z-index:2000;background:var(--fondo);padding:70px 18px 18px;overflow:auto}
 .spam{border:2px solid var(--oro);border-radius:14px;padding:14px;background:var(--panel)}.spam b{color:var(--oro)}
@@ -174,8 +174,8 @@ const cancelar=()=>db.doc('solicitudes/'+yo).update({estado:'cancelada'}).catch(
 // Ventanita para pedir el motivo antes de cancelar
 function pedirMotivo(opciones,onListo,reportar){
  const caja=document.createElement('div');caja.id='motivoCancel';
- caja.style.cssText='position:fixed;left:16px;right:16px;top:20%;z-index:4000;background:#1d283b;border:1px solid #2c3a52;border-radius:18px;padding:18px;box-shadow:0 12px 30px #000a';
- caja.innerHTML='<h2 style="margin-top:0;color:#f2b83b">¿Por qué cancelas?</h2>';
+ caja.style.cssText='position:fixed;left:16px;right:16px;top:20%;z-index:4000;background:var(--panel);border:1px solid var(--linea);border-radius:18px;padding:18px;box-shadow:0 12px 30px #000a';
+ caja.innerHTML='<h2 style="margin-top:0;color:var(--oro)">¿Por qué cancelas?</h2>';
  const otro=document.createElement('input');otro.placeholder='Otro motivo (opcional)';
  for(const m of opciones){const b=document.createElement('button');b.className='gris';b.textContent=m;b.style.textAlign='left';
   b.onclick=()=>{caja.remove();onListo(m)};caja.append(b)}
@@ -204,7 +204,7 @@ async function suspendido(){try{const x=(await db.doc('suspendidos/'+yo).get()).
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="mapaNoche" color-interpolation-filters="sRGB"><feColorMatrix values="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues="0.882 0.882 0.882 0.882 0.882 0.882 0.882 0.882 0.882 0.882 0.882 0.882 0.882 0.882 0.882 0.882 0.882 0.882 0.882 0.882 0.882 0.882 0.882 0.882 0.882 0.882 0.882 0.882 0.882 0.882 0.882 0.882 0.882 0.882 0.882 0.882 0.882 0.882 0.882 0.853 0.824 0.794 0.765 0.735 0.706 0.676 0.647 0.618 0.588 0.559 0.529 0.494 0.459 0.424 0.388 0.353 0.318 0.282 0.247 0.212 0.176 0.161 0.146 0.131 0.116 0.101 0.086 0.086 0.086 0.086 0.086 0.086 0.086 0.086 0.086 0.086 0.086 0.092 0.098 0.104 0.110 0.116 0.122 0.127 0.133 0.129 0.124 0.119 0.115 0.110 0.109 0.109 0.108 0.107 0.107 0.106 0.157 0.259 0.259 0.259 0.259"/><feFuncG type="table" tableValues="0.910 0.910 0.910 0.910 0.910 0.910 0.910 0.910 0.910 0.910 0.910 0.910 0.910 0.910 0.910 0.910 0.910 0.910 0.910 0.910 0.910 0.910 0.910 0.910 0.910 0.910 0.910 0.910 0.910 0.910 0.910 0.910 0.910 0.910 0.910 0.910 0.910 0.910 0.910 0.883 0.856 0.829 0.803 0.776 0.749 0.722 0.695 0.669 0.642 0.615 0.588 0.557 0.525 0.494 0.463 0.431 0.400 0.369 0.337 0.306 0.275 0.276 0.277 0.278 0.280 0.281 0.282 0.282 0.282 0.282 0.282 0.282 0.282 0.282 0.282 0.282 0.282 0.276 0.271 0.265 0.259 0.253 0.247 0.241 0.235 0.223 0.210 0.198 0.185 0.173 0.171 0.170 0.169 0.168 0.167 0.165 0.227 0.353 0.353 0.353 0.353"/><feFuncB type="table" tableValues="0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.949 0.926 0.903 0.880 0.858 0.835 0.812 0.789 0.766 0.743 0.720 0.697 0.675 0.647 0.620 0.592 0.565 0.537 0.510 0.482 0.455 0.427 0.400 0.397 0.395 0.392 0.390 0.387 0.384 0.384 0.384 0.384 0.384 0.384 0.384 0.384 0.384 0.384 0.384 0.384 0.384 0.384 0.384 0.384 0.384 0.384 0.384 0.361 0.337 0.314 0.290 0.267 0.264 0.262 0.259 0.257 0.255 0.252 0.324 0.471 0.471 0.471 0.471"/></feComponentTransfer></filter></svg>
 <div id="nueva" hidden><div><h2>Hay una actualización</h2><p id="nuevaTexto"></p><button id="actualizar">Actualizar</button><button id="despues">Después</button></div></div>
 <style>#nueva{position:fixed;inset:0;z-index:6000;background:#000c;display:flex;align-items:center;justify-content:center;padding:24px}#nueva[hidden]{display:none}
-#nueva div{background:#101012;color:#fff;border:1px solid #ffc400;border-radius:22px;padding:22px;text-align:center;max-width:320px}#nueva button{width:100%;margin:8px 0 0}</style>
+#nueva div{background:#101012;color:#fff;border:1px solid var(--oro);border-radius:22px;padding:22px;text-align:center;max-width:320px}#nueva button{width:100%;margin:8px 0 0}</style>
 <script>{// Aviso suave: nunca bloquea y no sale con un taxi pedido
 const N=window.NaviApp,el=i=>document.getElementById(i),mia=N&&N.diagnostico?String(JSON.parse(N.diagnostico()).version):'';let info,abierto=0,cerrado=false;
 const revisar=()=>{const v=String(info&&info.versionPasajero||'');
