@@ -8,11 +8,9 @@
 .caja{position:fixed;z-index:1000;background:#1e2329;padding:10px}
 #login,#admin,#avisos,#menu{inset:0;overflow:auto;z-index:2000;padding:24px}
 #top{top:0;left:0;right:0;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-#bot{bottom:0;left:0;right:0;text-align:center;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 input,select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #667;margin:3px 0}
 #login input{width:100%}button{background:#ffc400;color:#1e2329;border:0;font-weight:700}
-#ptt{width:104px;height:104px;border-radius:50%;border:6px solid #fff;touch-action:none;user-select:none}
-#ptt.on{background:#e5372b;color:#fff}[hidden]{display:none!important}
+[hidden]{display:none!important}
 .fila{border-bottom:1px solid #445;padding:10px 0}
 .stat{background:var(--campo);border:1px solid var(--linea);border-radius:14px;padding:12px 16px;min-width:120px}
 .stat b{display:block;font-size:1.6rem;color:var(--oro)}.stat span{font-size:.85rem;opacity:.8}
@@ -43,17 +41,9 @@ button:active{filter:brightness(.85)}
 input[type=checkbox]{appearance:none;width:42px;height:24px;padding:0;margin:0;border-radius:20px;background:radial-gradient(circle at 12px 50%,#fff 8px,#0000 9px) var(--linea);vertical-align:middle}
 input[type=checkbox]:checked{background:radial-gradient(circle at 30px 50%,#fff 8px,#0000 9px) #22a565}
 input[type=range]{accent-color:var(--oro);padding:0;vertical-align:middle}
-#bot{border-radius:26px 26px 0 0;box-shadow:0 -6px 20px #0007;padding-top:12px}
-#canal{min-width:75%;max-width:100%;margin-bottom:12px}
-#ptt{width:118px;height:118px;border:4px solid var(--panel);box-shadow:0 0 0 3px var(--oro),0 8px 24px #f2b83b55;font-size:1.05rem;line-height:1.15}
-#ptt.on{background:#e5443a;box-shadow:0 0 0 3px #e5443a,0 0 0 12px #e5443a44}
 .fila{background:var(--campo);border:0;border-radius:14px;padding:14px;margin:10px 0}
 .fila audio{width:100%;margin-top:8px}
-#bot{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 14px calc(8px + env(safe-area-inset-bottom,0px))}
-#para{flex:1;min-width:0;text-align:left;font-size:.9rem}
-#canal{display:block;width:100%;min-width:0;margin:4px 0 0}
-#ptt{width:88px;height:88px;flex:none;padding:6px;margin:4px;font-size:.95rem}
-#estado{width:100%;font-size:.9rem}#estado:empty{display:none}
+#estado{position:fixed;z-index:1300;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));text-align:center;font-size:.9rem;background:var(--panel);border:1px solid var(--linea);border-radius:14px;padding:10px 14px}#estado:empty{display:none}
 #cab{grid-column:span 6;display:flex;align-items:center;gap:10px;position:relative}
 #cab>img{width:38px;height:38px;border-radius:10px}#cab b{font-size:1.35rem;color:var(--oro)}#cab small{opacity:.6}
 #top #avatar{margin-left:auto;width:44px;height:44px;padding:0;border-radius:50%;border:2px solid var(--oro);background:var(--campo) center/cover}
@@ -63,7 +53,7 @@ input[type=range]{accent-color:var(--oro);padding:0;vertical-align:middle}
 #top:has(#verAdmin[hidden]) #gmaps{grid-column:span 6}
 #fotoGrande{width:128px;height:128px;border-radius:50%;display:block;margin-bottom:8px;border:3px solid var(--oro)}
 #top #verAdmin,#top #verAvisos{grid-column:span 3}
-#top #lblTodos{grid-column:span 6}#ptt.ocupado{background:#4a5568;color:#fff;box-shadow:0 0 0 3px #4a5568}
+#top #lblTodos{grid-column:span 6}
 button.mini{padding:6px 10px;margin:8px 6px 0 0;font-size:.8rem;border-radius:8px}
 #elige{left:16px;right:16px;top:35%;z-index:1500;display:flex;flex-direction:column;gap:8px;padding:18px;border-radius:18px;border:1px solid var(--linea);box-shadow:0 12px 30px #000a}
 #nav{top:0;left:0;right:0;display:grid;grid-template-columns:auto 1fr auto;gap:8px 12px;align-items:center;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 12px;border-radius:0 0 22px 22px;box-shadow:0 6px 20px #0007}
@@ -83,36 +73,30 @@ button.mini{padding:6px 10px;margin:8px 6px 0 0;font-size:.8rem;border-radius:8p
 .sol{padding:8px;margin-bottom:6px}.sol button{margin:6px 6px 0 0;padding:8px 10px;font-size:.9rem}
 #plegar{width:100%;margin:0;padding:8px 12px;border:2px solid var(--oro);background:var(--panel);color:var(--texto);border-radius:14px;margin-bottom:6px}
 #nav{zoom:.85}
-#pestana{position:absolute;top:-17px;left:calc(50% - 28px);width:56px;height:18px;margin:0;padding:0;background:var(--panel);color:var(--texto);border:1px solid var(--linea);border-bottom:0;border-radius:12px 12px 0 0;font-size:.8rem;line-height:1}
-#pestana::before{content:"";position:absolute;inset:-12px -10px -6px}
-#bot.plegado>:not(#pestana){display:none}
-#bot.subiendo{animation:subir .3s ease-out}
-@keyframes subir{from{transform:translateY(70%)}to{transform:none}}
 button:active{transform:scale(.95);filter:brightness(1.35)}
 button.tocado{animation:tocado .6s}
 @keyframes tocado{0%,50%{background:#fff;color:#1a1303;box-shadow:0 0 0 5px #fff9}25%,75%{background:#f2b83b;color:#1a1303;box-shadow:0 0 0 2px #f2b83b}}
 :root{--oro:#ffc400;--fondo:#081226;--panel:#0f1c38;--campo:#172a50;--linea:#2e4a82}
 .caja{background:rgba(15,28,56,.97)}input[type=checkbox]:checked{background-color:#00c853}
-#ptt{box-shadow:0 0 0 3px var(--oro),0 8px 26px #ffc40080}#ptt.on{background:#ff2d20;box-shadow:0 0 0 3px #ff2d20,0 0 0 12px #ff2d2055}
 #terminar{background:#ff2d20}.aj{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0}
-body.noche .leaflet-tile{filter:url(#mapaNoche)}body.noche .leaflet-container{background:#1b2a40}body.noche button:not(#ptt){filter:brightness(.88)}
+body.noche .leaflet-tile{filter:url(#mapaNoche)}body.noche .leaflet-container{background:#1b2a40}body.noche button{filter:brightness(.88)}
 :root{--fondo:#050b18;--panel:#0d1830;--campo:#14234a;--linea:#25407a;--oro:#e5372b;--texto:#fff}
-html,body,#login,#menu,#admin,#avisos{background:#050b18}#top,#bot,#nav,#elige{background:rgba(9,17,37,.97)}
+html,body,#login,#menu,#ajustes,#admin,#avisos{background:#050b18}#top,#nav,#elige{background:rgba(9,17,37,.97)}
 input[type=checkbox]:checked{background-color:#2979ff!important}
-#menu label,#menu .aj{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--linea);border-radius:14px;padding:12px 14px;margin:8px 0}
-#menu #perfil label{display:block}#menu br{display:none}#menu h2{margin-top:26px}#menu select{max-width:55%}
-#perfil input{margin-top:6px}#cerrarMenu,#centrar{width:100%}#menu .fila{background:var(--panel);border:1px solid var(--linea)}
+#menu label,#menu .aj,#ajustes label,#ajustes .aj{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--linea);border-radius:14px;padding:12px 14px;margin:8px 0}
+#menu #perfil label{display:block}#menu br,#ajustes br{display:none}#menu h2,#ajustes h2{margin-top:26px}#menu select,#ajustes select{max-width:55%}
+#perfil input{margin-top:6px}#cerrarMenu,#centrar,#cerrarAjustes{width:100%}#menu .fila,#ajustes .fila{background:var(--panel);border:1px solid var(--linea)}
 #controles #full{position:fixed;left:0;top:52%;min-width:34px;width:34px;height:56px;padding:0;border-radius:0 14px 14px 0;font-size:1.2rem}
 body:not(.full) #top #destino,body:not(.full) #top #ruta,body:not(.full) #gm,body:not(.full) #sinred{display:none}
-body.full #top>:not(#destino):not(#ruta):not(#gm):not(#sinred){display:none!important}body.full #top #gm,body.full #top #sinred{grid-column:span 3}body.full #bot>:not(#estado),body.sinradio #bot>:not(#estado){display:none!important}body.full #bot,body.sinradio #bot{background:none;box-shadow:none;border:0;pointer-events:none}
+body.full #top>:not(#destino):not(#ruta):not(#gm):not(#sinred){display:none!important}body.full #top #gm,body.full #top #sinred{grid-column:span 3}
 #elige{top:auto;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:10px;right:10px;border-radius:24px;padding:12px 16px 14px;gap:10px;background:rgba(14,14,16,.98)}
 #elige::before{content:'';width:42px;height:4px;border-radius:2px;background:#55555e;align-self:center}
 #elige button{margin:0;width:100%;min-height:50px;border-radius:14px}#elige #enApp{background:var(--oro);color:#111}
 #elige #gmaps{background:var(--campo);color:#fff;border:1px solid var(--linea)}#elige #cancelar{background:none;color:#aaa;min-height:40px}
 body.full #controles #full{border:2px solid var(--oro);color:var(--oro);opacity:1}
-#menu details{background:var(--panel);border:1px solid var(--linea);border-radius:16px;margin:10px 0;padding:0 12px}
-#menu summary{padding:16px 2px;font-weight:700;font-size:1.1rem;cursor:pointer}#menu details[open]{padding-bottom:12px}#menu details[open] summary{color:var(--oro)}
-#menu details>label,#menu details>.aj{background:var(--campo)}#menu details button{width:100%}
+#menu details,#ajustes details{background:var(--panel);border:1px solid var(--linea);border-radius:16px;margin:10px 0;padding:0 12px}
+#menu summary,#ajustes summary{padding:16px 2px;font-weight:700;font-size:1.1rem;cursor:pointer}#menu details[open],#ajustes details[open]{padding-bottom:12px}#menu details[open] summary,#ajustes details[open] summary{color:var(--oro)}
+#menu details>label,#menu details>.aj,#ajustes details>label,#ajustes details>.aj{background:var(--campo)}#menu details button,#ajustes details button{width:100%}
 #top #lblTodos,#top #verAdmin,#top #verAvisos{grid-column:span 2;min-height:36px;height:36px;margin:0;padding:0 6px;font-size:.82rem;border-radius:18px}
 #top #lblTodos{justify-content:center;background:var(--campo);border:1px solid var(--linea);gap:0}#top #lblTodos[hidden]{display:none}#lblTodos input{position:absolute;opacity:0;pointer-events:none}#top #lblTodos:has(:checked){background:var(--oro);color:#111}
 #elige{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;padding:12px;border-radius:20px}#elige[hidden],#mirando[hidden]{display:none}#elige::before{display:none}
@@ -134,7 +118,7 @@ body.full #controles #full{border:2px solid var(--oro);color:var(--oro);opacity:
 <input id="nombre" placeholder="Nombre"><input id="telefono" type="tel" placeholder="Teléfono"><input id="placas" placeholder="Placas"><input id="taxi" placeholder="Número de taxi">
 <button id="registrar">Registrarme</button><p id="aviso" role="status"></p><button id="salir0" hidden>Salir</button></div>
 <div id="top" class="caja" hidden>
-<div id="cab"><img src="icon.png" alt=""><b>STX CHOFER</b><small>v48</small><button id="avatar" aria-label="Mi cuenta">👤</button>
+<div id="cab"><img src="icon.png" alt=""><b>STX CHOFER</b><small>v48</small><button id="btnAjustes" aria-label="Ajustes">⚙️</button><button id="avatar" aria-label="Mi cuenta">👤</button>
 <div id="drop" hidden><button id="verMenu">Ver perfil</button><button id="salir">Cerrar sesión</button></div></div>
 <label><input type="checkbox" id="visible"> Visible a compañeros</label>
 <label><input type="checkbox" id="libre" checked> Disponible</label>
@@ -148,17 +132,25 @@ body.full #controles #full{border:2px solid var(--oro);color:var(--oro);opacity:
 <div id="nav" class="caja" hidden><div id="flecha">⬆️</div><div id="paso"><b id="dist"></b><span id="instr"></span></div>
 <div><div id="resto"></div><small style="opacity:.6;font-size:.65rem">© OpenStreetMap</small></div><button id="terminar">Terminar</button></div>
 <div id="controles" hidden><button id="full" aria-label="Mapa a pantalla completa" aria-pressed="false">⛶</button><button id="miPos">◎ Centrar</button><button id="mas" aria-label="Acercar">+</button><button id="menos" aria-label="Alejar">−</button></div>
-<div id="bot" class="caja" hidden><button id="pestana" aria-label="Ocultar o mostrar radio" aria-expanded="true">▾</button><label id="para">Hablar con<select id="canal"><option value="todos">Todos a la vez</option></select></label><button id="ptt">Mantén y habla</button><div id="estado" role="status"></div></div>
+<div id="estado" role="status"></div>
 <div id="menu" class="caja" hidden><button id="cerrarMenu">Volver al mapa</button>
 <h2>Mi perfil</h2><img id="fotoGrande" alt="Mi foto" hidden><label>Cambiar foto <input type="file" id="foto" accept="image/*"></label><div id="perfil" style="white-space:pre-line"></div>
-<h2>Ajustes</h2>
-<label><input type="checkbox" id="silencio"> Silenciar radio</label><br>
-<label><input type="checkbox" id="sinRadio"> Desactivar radio</label><br>
+</div>
+<div id="ajustes" class="caja" hidden><button id="cerrarAjustes">Volver al mapa</button>
+<h2>🔊 Ajustes de sonido</h2>
+<label><input type="checkbox" id="silencio"> Silenciar sonidos</label><br>
 <label>Volumen <input type="range" id="volumen" min="0" max="1" step="0.1"></label><br>
+<label class="aj">Tono al recibir un viaje<select id="tono_entrante"><option value="ninguno">Desactivado</option><option value="elegante">Elegante</option><option value="campana">Campana</option><option value="clasico">Clásico</option></select></label>
+<h2>🗺️ Mapa y pantalla</h2>
 <label><input type="checkbox" id="pantalla"> Mantener pantalla encendida</label><br>
-<h2>Sonidos del radio</h2><label class="aj">Al recibir<select id="tono_entrante"><option value="ninguno">Desactivado</option><option value="radio">Radio</option><option value="elegante">Elegante</option><option value="campana">Campana</option><option value="clasico">Clásico</option></select></label><label class="aj">Fin de recepción<select id="tono_finRx"><option value="ninguno">Desactivado</option><option value="radio">Radio</option><option value="elegante">Elegante</option><option value="campana">Campana</option><option value="clasico">Clásico</option></select></label><label class="aj">Alerta al hablar<select id="tono_alerta"><option value="ninguno">Desactivado</option><option value="radio">Radio</option><option value="elegante">Elegante</option><option value="campana">Campana</option><option value="clasico">Clásico</option></select></label><label class="aj">Alerta al soltar<select id="tono_fin"><option value="ninguno">Desactivado</option><option value="radio">Radio</option><option value="elegante">Elegante</option><option value="campana">Campana</option><option value="clasico">Clásico</option></select></label><label class="aj">Ocupado<select id="tono_ocupado"><option value="ninguno">Desactivado</option><option value="radio">Radio</option><option value="elegante">Elegante</option><option value="campana">Campana</option><option value="clasico">Clásico</option></select></label><label class="aj">Vibrar si está ocupado<input type="checkbox" id="vibraOcupado"></label><label class="aj">Modo noche<select id="noche"><option value="auto">Automático (7 pm a 7 am)</option><option value="si">Siempre</option><option value="no">Apagado</option></select></label>
+<label class="aj">Mapa<select id="nitido"><option value="1">Nítido</option><option value="0">Letras grandes</option></select></label>
+<label class="aj">Modo noche<select id="noche"><option value="auto">Automático (7 pm a 7 am)</option><option value="si">Siempre</option><option value="no">Apagado</option></select></label>
 <button id="centrar">Centrar mapa en mí</button>
-<h2>Historial de mensajes</h2><div id="historial"></div></div>
+<h2>🚕 Viajes</h2><label class="aj">Periodo<select id="misViajesPeriodo"><option value="hoy">Hoy</option><option value="semana">Esta semana</option><option value="mes">Este mes</option><option value="todo">Todo</option></select></label><div id="misViajes"></div>
+<h2>✂️ Corte</h2><button id="agregarCorte">➕ Agregar corte</button><div id="misCortes"></div>
+<h2>🔄 Actualización</h2><div id="miActualizacion"></div><button id="verificarActualizacion">Buscar actualización</button>
+<div id="soloAdmin" hidden><h2>🛠️ Administración</h2><button id="abrirAdmin">Panel de administración</button></div>
+</div>
 <div id="admin" class="caja" hidden>
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><button id="cerrar">‹ Mapa</button><b style="color:var(--oro)">STX Admin</b><span style="width:56px"></span></div>
 <nav id="navAdmin" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">
@@ -166,11 +158,10 @@ body.full #controles #full{border:2px solid var(--oro);color:var(--oro);opacity:
 <button class="navA" data-sec="Viajes">🚕 Viajes</button>
 <button class="navA" data-sec="Choferes">🪪 Choferes</button>
 <button class="navA" data-sec="Clientes">👥 Clientes</button>
-<button class="navA" data-sec="LoginsClientes">🔑 Logins Clientes</button>
-<button class="navA" data-sec="LoginsChoferes">🔑 Logins Choferes</button>
 <button class="navA" data-sec="Incidencias">⚠️ Incidencias</button>
-<button class="navA" data-sec="Usuarios">👤 Usuarios</button>
-<button class="navA" data-sec="Ajustes">⚙️ Ajustes</button>
+<button class="navA" data-sec="AsignarRol" hidden>🛡️ Asignar rol</button>
+<button class="navA" data-sec="ActualizacionChoferes" hidden>⬆️ Actualización choferes</button>
+<button class="navA" data-sec="ActualizacionClientes" hidden>⬆️ Actualización clientes</button>
 <button class="navA" data-sec="Cuenta">🙍 Cuenta</button>
 </nav>
 <div id="secInicio" class="secAdmin"><h2>Panel principal</h2>
@@ -181,11 +172,10 @@ body.full #controles #full{border:2px solid var(--oro);color:var(--oro);opacity:
 <div id="listaViajes"></div></div>
 <div id="secChoferes" class="secAdmin" hidden><h2>Operadores</h2><div id="lista"></div></div>
 <div id="secClientes" class="secAdmin" hidden><h2>Clientes</h2><div id="listaClientes"></div></div>
-<div id="secLoginsClientes" class="secAdmin" hidden><h2>Logins Clientes</h2><div id="listaLoginsClientes"></div></div>
-<div id="secLoginsChoferes" class="secAdmin" hidden><h2>Logins Choferes</h2><div id="listaLoginsChoferes"></div></div>
 <div id="secIncidencias" class="secAdmin" hidden><h2>Incidencias</h2><div id="listaIncidencias"></div></div>
-<div id="secUsuarios" class="secAdmin" hidden><h2>Usuarios</h2><div id="panelUsuarios"></div></div>
-<div id="secAjustes" class="secAdmin" hidden><h2>Ajustes</h2><div id="panelAjustes"></div></div>
+<div id="secAsignarRol" class="secAdmin" hidden><h2>Asignar rol</h2><div id="panelUsuarios"></div></div>
+<div id="secActualizacionChoferes" class="secAdmin" hidden><h2>Actualización choferes</h2><div id="panelActChoferes"></div></div>
+<div id="secActualizacionClientes" class="secAdmin" hidden><h2>Actualización clientes</h2><div id="panelActClientes"></div></div>
 <div id="secCuenta" class="secAdmin" hidden><h2>Cuenta</h2><div id="panelCuenta"></div></div>
 </div>
 <div id="avisos" class="caja" hidden><button id="cerrarAvisos">Volver al mapa</button><h2>Avisos</h2><div id="cambios"></div><div id="cancelados"></div><div id="clientes"></div><div id="recientes"></div></div>
@@ -195,7 +185,7 @@ body.full #controles #full{border:2px solid var(--oro);color:var(--oro);opacity:
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-firestore-compat.js"></script>
 <script>
 // Destello y vibración corta para saber que el botón sí se tocó
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.id==='ptt')return;
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  b.classList.remove('tocado');void b.offsetWidth;b.classList.add('tocado');
  b.onanimationend=()=>b.classList.remove('tocado');
  if(navigator.vibrate)navigator.vibrate(35)},true);
@@ -246,13 +236,13 @@ auth.onAuthStateChanged(async u=>{
   else $('aviso').textContent=d?'Registro enviado. Espera la autorización del administrador.':'Falta tu registro de chofer: llena tus datos y toca Registrarme.'},fallo)});
 
 async function iniciar(d){
- entro=true;$('login').hidden=true;$('top').hidden=$('bot').hidden=$('controles').hidden=false;$('verAdmin').hidden=$('verAvisos').hidden=!admin;
+ entro=true;$('login').hidden=true;$('top').hidden=$('controles').hidden=false;$('verAdmin').hidden=$('verAvisos').hidden=!admin;
  $('full').hidden=!window.NaviApp;// el botón de expandir el mapa a pantalla completa solo aplica dentro de la app
  // Queda registrado en "Logins Choferes" del panel de administrador
  db.collection('logins_choferes').add({uid:yo,nombre:String(d.nombre),taxi:String(d.taxi),t:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{});
  const yoPub=db.doc('publico/'+yo);
  miFoto=localStorage['foto_'+yo]||(await yoPub.get().then(x=>x.data()&&x.data().foto).catch(()=>''))||'';
- const latir=()=>(nativo(),yoPub.set({foto:miFoto,nombre:d.nombre,taxi:d.taxi,libre:$('libre').checked,radio:!radioApagado(),visto:ahora()}).catch(fallo));
+ const latir=()=>(nativo(),yoPub.set({foto:miFoto,nombre:d.nombre,taxi:d.taxi,libre:$('libre').checked,visto:ahora()}).catch(fallo));
  $('visible').checked=localStorage.visible==='1';
  await latir();let tic=0;timer=setInterval(()=>{if(++tic%2===0)latir();publicar();pintar()},60000);$('libre').onchange=latir;
  subs.push(db.collection('publico').onSnapshot(s=>{gente={};s.forEach(x=>gente[x.id]=x.data({serverTimestamps:'estimate'}));pintar()},fallo));
@@ -263,8 +253,7 @@ async function iniciar(d){
   const h=p.coords.heading;
   if(h!=null&&!isNaN(h)&&p.coords.speed>1)rumbo=h;else if(antes&&mapa.distance(antes,pos)>8)rumbo=calcRumbo(antes,pos);
   if(primera)mapa.setView(pos,14);else if(siguiendo)mapa.panTo(pos);publicar();pintar();avanzar()},fallo,{enableHighAccuracy:true});
- aplicarRadio();escucharTurno();vigilarVersion();supervisores();
- $('sinRadio').checked=radioApagado();$('sinRadio').onchange=e=>{localStorage['sinRadio_'+yo]=e.target.checked?'1':'0';aplicarRadio();latir()};
+ vigilarVersion();supervisores();
  $('lblTodos').hidden=!dueno;
  $('verTodos').onchange=()=>ponerVerTodos($('verTodos').checked).catch(x=>{$('verTodos').checked=forzado;fallo(x)});
  subs.push(db.doc('ajustes/verTodos').onSnapshot(s=>{const antes=forzado;forzado=!!(s.data()&&s.data().verTodos);$('verTodos').checked=forzado;
@@ -273,6 +262,7 @@ async function iniciar(d){
   if(dueno&&forzado)apagaVer=setTimeout(()=>ponerVerTodos(false).catch(fallo),30000)},()=>{}));
  if(admin)verAdministrador();
  menu(d,latir);
+ ajustesChofer();
  servicios(latir);
  verFoto();
  $('avatar').onclick=e=>{e.stopPropagation();$('drop').hidden=!$('drop').hidden};
@@ -295,96 +285,31 @@ function publicar(cambio){const v=$('visible').checked,conBase=enServicio||!v&&f
 // Solo superadministrador: "Ver todos" muestra también a quienes están ocultos
 async function ponerVerTodos(v){await db.doc('ajustes/verTodos').set({verTodos:v})}
 function pintar(){
- const ids=Object.keys(gente).filter(i=>i!==yo&&enLinea(gente[i])),sel=$('canal').value;
- $('canal').innerHTML='<option value="todos">Todos a la vez</option>'+(ids.length?'':'<option disabled>Sin compañeros conectados</option>')+ids.map(i=>`<option value="${i}"${gente[i].radio===false?' disabled':''}>Taxi ${esc(gente[i].taxi)} - ${esc(gente[i].nombre)} (${gente[i].radio===false?'radio apagado':gente[i].libre?'libre':'ocupado'})</option>`).join('');
- if(ids.includes(sel)&&gente[sel].radio!==false)$('canal').value=sel;else if(sel&&sel!=='todos')$('estado').textContent=(ids.includes(sel)?'Apagó su radio.':'Se desconectó.')+' Canal: todos.';
+ const ids=Object.keys(gente).filter(i=>i!==yo&&enLinea(gente[i]));
  for(const i in marcas){marcas[i].remove();delete marcas[i]}
  const todos=dueno&&forzado,puntos=todos?{...base,...ubic}:{...ubic};if(pos)puntos[yo]=pos;
  for(const i in puntos){const otra=!ids.includes(i);if(i!==yo&&otra&&!todos)continue;if(i===yo&&viaje)continue;
   const g=gente[i]||{},color=i===yo?'#1769e0':g.libre?'#1a9b50':'#e5372b';
-  const h=i===hablando;
-  marcas[i]=L.circleMarker(puntos[i],{radius:h?20:11,color:h?'#e5372b':'#fff',weight:h?7:3,fillColor:h?'#f2b83b':color,fillOpacity:1}).addTo(mapa)
-   .bindTooltip('<span class="et">'+(h?'🎙️ Hablando: ':'')+(i===yo?'Yo':esc(g.taxi))+(i!==yo&&g.radio===false?' 🔇':'')+'</span>',{permanent:true,direction:'top'})
-   .on('click',()=>{if(i!==yo&&!otra&&gente[i]?.radio!==false)$('canal').value=i})}
+  marcas[i]=L.circleMarker(puntos[i],{radius:11,color:'#fff',weight:3,fillColor:color,fillOpacity:1}).addTo(mapa)
+   .bindTooltip('<span class="et">'+(i===yo?'Yo':esc(g.taxi))+'</span>',{permanent:true,direction:'top'})}
 }
 
-// Radio
-const cola=[],audio={muted:false,volume:1};let hablando,apagar,ctx,salida,volumenG,finAudio=0,pendientes=0,turnoAudio=Promise.resolve(),ultimoTx;
+// Sonido: tono de aviso al recibir un viaje (sin radio)
+const audio={muted:false,volume:1};let ctx,volumenG;
 function motor(){if(!ctx){ctx=new AudioContext({latencyHint:'interactive'});
   const filtro=ctx.createBiquadFilter(),comp=ctx.createDynamicsCompressor();filtro.type='highpass';filtro.frequency.value=160;
-  comp.threshold.value=-24;comp.ratio.value=4;volumenG=ctx.createGain();filtro.connect(comp);comp.connect(volumenG);volumenG.connect(ctx.destination);salida=filtro}
+  comp.threshold.value=-24;comp.ratio.value=4;volumenG=ctx.createGain();filtro.connect(comp);comp.connect(volumenG);volumenG.connect(ctx.destination)}
  if(ctx.state!=='running')ctx.resume();volumenG.gain.value=audio.muted?0:audio.volume*1.7;return ctx}
 document.addEventListener('pointerdown',()=>motor(),true);
 // Tonos: [frecuencia, inicio, duración]
-const TONOS={elegante:{fin:[[1175,0,.1],[784,.08,.18]],finRx:[[523,0,.18]],alerta:[[784,0,.12],[1175,.09,.2]],ocupado:[[392,0,.16],[330,.2,.24]],entrante:[[659,0,.16],[988,.11,.3]]},
- campana:{fin:[[784,0,.25]],finRx:[[523,0,.3]],alerta:[[1047,0,.3]],ocupado:[[311,0,.22],[311,.26,.22]],entrante:[[880,0,.25],[1319,.14,.4]]},
- radio:{alerta:[[1400,0,.06],[1800,.07,.09]],fin:[[1600,0,.05],[1100,.06,.1]],ocupado:[[480,0,.12],[480,.18,.12],[480,.36,.12]],entrante:[[1100,0,.06],[1600,.07,.11]],finRx:[[900,0,.09]]},
- clasico:{fin:[[800,0,.08]],finRx:[[600,0,.1]],alerta:[[1200,0,.08]],ocupado:[[220,0,.35]],entrante:[[900,0,.07],[900,.12,.07]]}};
-const estilo=e=>localStorage['tono_'+e]||(e==='entrante'||e==='ocupado'?'elegante':'ninguno');
-let esperaFin;
-function tono(e,forzado){try{const a=motor(),set=TONOS[forzado||estilo(e)];if(!set||audio.muted)return 0;let fin=0;
- for(const[f,ini,dur]of set[e])for(const[mult,fuerza]of[[1,.3],[2,.06]]){const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+ini;o.frequency.value=f*mult;
+const TONOS={elegante:[[659,0,.16],[988,.11,.3]],campana:[[880,0,.25],[1319,.14,.4]],clasico:[[900,0,.07],[900,.12,.07]]};
+const estilo=()=>localStorage.tono_entrante||'elegante';
+function tono(forzado){try{const a=motor(),set=TONOS[forzado||estilo()];if(!set||audio.muted)return 0;let fin=0;
+ for(const[f,ini,dur]of set)for(const[mult,fuerza]of[[1,.3],[2,.06]]){const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+ini;o.frequency.value=f*mult;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(fuerza*audio.volume,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur);fin=Math.max(fin,ini+dur)}
  return fin}catch(x){return 0}}
-// Los trozos se programan uno tras otro, sin huecos
-function reproducir(dato,m){turnoAudio=turnoAudio.then(async()=>{const a=motor(),bin=atob(dato.split(',')[1]),buf=await a.decodeAudioData(Uint8Array.from(bin,c=>c.charCodeAt(0)).buffer);
-  let espera=.08;if(m){if(m.tx!==ultimoTx){ultimoTx=m.tx;espera+=tono('entrante')}clearTimeout(apagar);clearTimeout(esperaFin);hablando=m.de;$('estado').textContent='Habla: '+m.nombre+(gente[m.de]?' - '+gente[m.de].nombre:'');pintar()}
-  const f=a.createBufferSource();f.buffer=buf;f.connect(salida);const t=Math.max(a.currentTime+espera,finAudio);finAudio=t+buf.duration;f.start(t);pendientes++;
-  f.onended=()=>{if(--pendientes)return;$('estado').textContent='';if(m)esperaFin=setTimeout(()=>tono('finRx'),1200);apagar=setTimeout(()=>{hablando=null;pintar()},6000)};
-  if(a.state!=='running')$('estado').textContent='Toca la pantalla para activar el audio.'}).catch(()=>{})}
-function tocar(){while(cola.length){const m=cola.shift();reproducir(m.audio,m)}}
-// RADIO PAUSADO (temporal, para todos): para reactivarlo, comenta la línea de abajo y descomenta la otra.
-const radioApagado=()=>true;
-// const radioApagado=()=>localStorage['sinRadio_'+yo]==='1';
-let oidos=[];
-// Con el radio desactivado no se descarga audio
-function aplicarRadio(){const off=radioApagado();document.body.classList.toggle('sinradio',off);oidos.forEach(u=>u());oidos=[];
- if(off){cola.length=0;$('estado').textContent=''}else oidos=[escuchar('todos'),escuchar(yo)];subs.push(...oidos)}
-function escuchar(c){let primero=true;
- return (db.collection(`canales/${rutaCanal(c)}/voz`).orderBy('t','desc').limit(20).onSnapshot(s=>{
-  if(!primero)s.docChanges().reverse().forEach(x=>{const m=x.doc.data();if(x.type==='added'&&m.de!==yo){cola.push(m);tocar()}});
-  primero=false;tocar()},fallo))}
-// Radio por turnos: un solo micrófono a la vez y el audio sale en trozos mientras hablas
-const TROZO=700;
-let presionado=false,hablandoYo=false,ocupado=null,libera;
-const turno=()=>db.doc('turnos/radio');
-function avisoOcupado(){tono('ocupado');if(localStorage.vibraOcupado!=='0'&&navigator.vibrate)navigator.vibrate([180,90,180])}
-function ocupadoPor(d){if(radioApagado())d=null;ocupado=d;$('ptt').classList.toggle('ocupado',!!d);
- if(d)$('estado').textContent='🔒 Está hablando '+d.nombre;else if($('estado').textContent.startsWith('🔒'))$('estado').textContent=''}
-function escucharTurno(){subs.push(turno().onSnapshot(s=>{clearTimeout(libera);const d=s.data();
- if(d&&d.de!==yo){ocupadoPor(d);libera=setTimeout(()=>ocupadoPor(null),6000)}else ocupadoPor(null)},()=>{}))}
-const tomar=()=>turno().set({de:yo,nombre:'Taxi '+miDoc.taxi,t:ahora()});
-$('ptt').onpointerdown=async e=>{e.preventDefault();$('ptt').setPointerCapture(e.pointerId);
- if(hablandoYo)return;if(ocupado){avisoOcupado();ocupadoPor(ocupado);return}
- presionado=true;hablandoYo=true;tocar();
- const canal=$('canal').value,tx=yo+'_'+Date.now();let flujo,latido,tope;
- const fin=()=>{hablandoYo=false;clearInterval(latido);clearTimeout(tope);if(flujo)flujo.getTracks().forEach(t=>t.stop());$('ptt').classList.remove('on')};
- try{
-  // El servidor solo acepta si nadie más tiene el turno
-  try{await tomar()}catch(x){if(x.code!=='permission-denied')throw x;fin();avisoOcupado();$('estado').textContent=ocupado?'🔒 Está hablando '+ocupado.nombre:'Radio ocupado. Si sigue así, publica las reglas nuevas en Firebase.';return}
-  flujo=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}});
-  if(!presionado){fin();turno().delete().catch(()=>{});return}
-  tono('alerta');if(navigator.vibrate)navigator.vibrate(35);$('ptt').classList.add('on');$('estado').textContent='Estás al aire (máximo 30 s)';
-  latido=setInterval(()=>tomar().catch(()=>{}),3000);
-  tope=setTimeout(()=>presionado=false,30000);
-  let n=0,envios=Promise.resolve();
-  const grabar=()=>{const partes=[],r=new MediaRecorder(flujo,{audioBitsPerSecond:48000}),num=n++;let ultimo=false,corte,revisa;
-   r.ondataavailable=x=>partes.push(x.data);
-   r.onstop=()=>{const tipo=r.mimeType;
-    const audioTxt=new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(new Blob(partes,{type:tipo}))});
-    envios=envios.then(()=>audioTxt).then(a=>{db.collection(`canales/${rutaCanal(canal)}/voz`).add({de:yo,nombre:'Taxi '+miDoc.taxi,audio:a,tx,n:num,t:ahora()}).catch(fallo)});
-    if(ultimo){fin();tono('fin');envios.then(()=>{turno().delete().catch(()=>{});$('estado').textContent='Enviado'})}};
-   r.start();
-   // El siguiente grabador arranca antes de parar este, para no perder sílabas
-   const parar=sigue=>{clearTimeout(corte);clearInterval(revisa);ultimo=!sigue;if(sigue)grabar();r.stop()};
-   corte=setTimeout(()=>parar(presionado),TROZO);
-   revisa=setInterval(()=>{if(!presionado)parar(false)},60)};
-  grabar()}
- catch(x){fin();turno().delete().catch(()=>{});
-  $('estado').textContent=x.name==='NotAllowedError'?'Permite el micrófono en los ajustes del teléfono.':x.name==='NotReadableError'?'No pude abrir el micrófono. Cierra otras apps que lo usen e intenta otra vez.':'Error del radio: '+x.message}};
-$('ptt').onpointerup=$('ptt').onpointercancel=()=>{presionado=false};
 
-// Menú
+// Menú: Perfil
 function menu(d,latir){
  const caja=$('perfil'),campos={nombre:'Nombre',email:'Correo de contacto',telefono:'Teléfono',placas:'Placas',taxi:'Número de taxi'};
  caja.textContent='Entras con '+auth.currentUser.email+' ('+(dueno?'Administrador':admin?'Supervisor':'Conductor')+')';
@@ -398,27 +323,70 @@ function menu(d,latir){
   try{await db.doc('users/'+yo).update(dueno?n:{...n,anterior:d.porRevisar?d.anterior:antes,porRevisar:true});Object.assign(d,n);await latir();res.textContent=dueno?'Datos guardados.':'Guardado. El administrador revisará los cambios.'}catch(x){res.textContent='No se pudo guardar: '+x.message}};
  refrescar=()=>{for(const k in campos)if(document.activeElement!==$('ed_'+k))$('ed_'+k).value=d[k]||'';res.textContent=d.porRevisar?'Cambios en revisión.':'';latir()};
  res.textContent=d.porRevisar?'Cambios en revisión.':'';
- $('verMenu').onclick=()=>{$('menu').hidden=false;historial().catch(fallo)};$('cerrarMenu').onclick=()=>$('menu').hidden=true;
+ $('verMenu').onclick=()=>$('menu').hidden=false;$('cerrarMenu').onclick=()=>$('menu').hidden=true;
+ // Reportar una incidencia: la ve el administrador en Incidencias
+ const bInc=document.createElement('button');bInc.textContent='⚠️ Reportar incidencia';bInc.style.cssText='width:100%;margin-top:10px';
+ bInc.onclick=()=>{const texto=prompt('Describe lo que pasó:');if(!texto||!texto.trim())return;
+  db.collection('incidencias').add({tipo:'chofer',uid:yo,nombre:String(miDoc.nombre),taxi:String(miDoc.taxi),texto:texto.trim(),estado:'abierta',t:firebase.firestore.FieldValue.serverTimestamp()})
+   .then(()=>alert('Reportado. El administrador lo revisará.')).catch(x=>alert('No se pudo enviar: '+x.message))};
+ caja.after(bInc);
+}
+
+// Menú: Ajustes (sonido, mapa y pantalla, mis viajes, corte, actualización)
+function ajustesChofer(){
+ $('btnAjustes').onclick=()=>$('ajustes').hidden=false;
+ $('cerrarAjustes').onclick=()=>$('ajustes').hidden=true;
  audio.muted=$('silencio').checked=localStorage.silencio==='1';
  audio.volume=$('volumen').value=localStorage.volumen||1;
  $('silencio').onchange=e=>{audio.muted=e.target.checked;localStorage.silencio=audio.muted?'1':'0'};
  $('volumen').oninput=e=>{audio.volume=localStorage.volumen=e.target.value};
- $('centrar').onclick=()=>{if(pos){mapa.setView(pos,15);$('menu').hidden=true}};
+ $('tono_entrante').value=estilo();$('tono_entrante').onchange=()=>{localStorage.tono_entrante=$('tono_entrante').value;tono()};
  let candado;const despierta=async()=>{if(window.NaviApp)return NaviApp.pantalla($('pantalla').checked);try{if($('pantalla').checked)candado=await navigator.wakeLock.request('screen');else if(candado)await candado.release()}catch(x){fallo(x)}};
  $('pantalla').onchange=despierta;
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if($('pantalla').checked)despierta();if(viaje)noDormir(true)}});
+ $('nitido').value=localStorage.nitido||'1';$('nitido').onchange=e=>{localStorage.nitido=e.target.value;ponerCapa()};
+ $('centrar').onclick=()=>{if(pos){mapa.setView(pos,15);$('ajustes').hidden=true}};
+ $('soloAdmin').hidden=!admin;
+ $('abrirAdmin').onclick=()=>{$('ajustes').hidden=true;$('admin').hidden=false};
+ misViajes();misCortes();
 }
-async function historial(){
- const leer=async c=>(await db.collection(`canales/${rutaCanal(c)}/voz`).orderBy('t','desc').limit(120).get()).docs.map(x=>({...x.data(),id:x.id,privado:c!=='todos'}));
- const g={};for(const x of(await Promise.all([leer('todos'),leer(yo)])).flat().filter(x=>x.t))(g[x.tx||x.id]=g[x.tx||x.id]||[]).push(x);
- const m=Object.values(g).map(l=>l.sort((a,b)=>(a.n||0)-(b.n||0))).sort((a,b)=>b[0].t.toMillis()-a[0].t.toMillis()).slice(0,15);
- $('historial').textContent=m.length?'':'Todavía no hay mensajes.';
- for(const l of m){const x=l[0],e=document.createElement('div'),b=document.createElement('button');e.className='fila';
-  e.textContent=(x.de===yo?'Yo':x.nombre)+(x.privado?' (privado)':' (general)')+', '+x.t.toDate().toLocaleString('es-MX');
-  b.textContent='▶ Escuchar';b.className='mini';b.style.display='block';
-  b.onclick=()=>l.forEach(y=>reproducir(y.audio));
-  e.append(b);$('historial').append(e)}
-}
+
+// Mis viajes: historial propio del chofer (requiere el campo uid en historial)
+async function misViajes(){
+ const caja=$('misViajes');
+ async function cargar(){caja.innerHTML='Cargando...';
+  try{
+   const docs=(await db.collection('historial').where('uid','==',yo).limit(300).get()).docs.map(x=>x.data());
+   const periodo=$('misViajesPeriodo').value,ahoraD=new Date();let desde=null;
+   if(periodo==='hoy')desde=new Date(ahoraD.getFullYear(),ahoraD.getMonth(),ahoraD.getDate());
+   else if(periodo==='semana')desde=new Date(Date.now()-7*86400000);
+   else if(periodo==='mes')desde=new Date(ahoraD.getFullYear(),ahoraD.getMonth(),1);
+   let lista=docs;if(desde)lista=lista.filter(x=>x.t&&x.t.toMillis()>=desde.getTime());
+   lista.sort((a,b)=>(b.t?b.t.toMillis():0)-(a.t?a.t.toMillis():0));
+   caja.innerHTML='';
+   if(!lista.length)return caja.innerHTML='<p>Ningún viaje en este periodo.</p>';
+   for(const d of lista.slice(0,200)){const e=document.createElement('div');e.className='fila';
+    e.innerHTML='<b>'+(d.estado==='terminada'?'✅ Terminado':d.estado==='cancelada'?'❌ Cancelado':esc(d.estado))+'</b>'+(d.cliente?' · Cliente '+esc(d.cliente):'')+'<br>'+(d.t?esc(d.t.toDate().toLocaleString('es-MX',{dateStyle:'short',timeStyle:'short'})):'')+(d.motivo?'<br>Motivo: '+esc(d.motivo):'');
+    caja.append(e)}
+  }catch(x){caja.innerHTML='<p>No se pudo cargar: '+esc(x.message)+'</p>'}}
+ $('misViajesPeriodo').onchange=cargar;cargar()}
+
+// Corte: el chofer marca un corte de turno/caja; queda registrado con fecha y hora
+function misCortes(){
+ const caja=$('misCortes');
+ async function cargar(){caja.innerHTML='Cargando...';
+  try{
+   const docs=(await db.collection('cortes').where('uid','==',yo).limit(50).get()).docs.map(x=>x.data());
+   docs.sort((a,b)=>(b.t?b.t.toMillis():0)-(a.t?a.t.toMillis():0));
+   caja.innerHTML='';
+   if(!docs.length)return caja.innerHTML='<p>Todavía no has agregado un corte.</p>';
+   for(const d of docs.slice(0,20)){const e=document.createElement('div');e.className='fila';
+    e.textContent='Corte: '+(d.t?d.t.toDate().toLocaleString('es-MX',{dateStyle:'short',timeStyle:'short'}):'');
+    caja.append(e)}
+  }catch(x){caja.innerHTML='<p>No se pudo cargar: '+esc(x.message)+'</p>'}}
+ $('agregarCorte').onclick=async()=>{if(!confirm('¿Agregar un corte ahora?'))return;
+  try{await db.collection('cortes').add({uid:yo,nombre:String(miDoc.nombre),taxi:String(miDoc.taxi),t:ahora()});cargar()}catch(x){fallo(x)}};
+ cargar()}
 
 // Foto de perfil
 function verFoto(){if(!miFoto)return;$('avatar').textContent='';$('avatar').style.backgroundImage=`url(${miFoto})`;$('fotoGrande').src=miFoto;$('fotoGrande').hidden=false}
@@ -451,7 +419,7 @@ $('enApp').onclick=async()=>{$('elige').hidden=true;
    const [r]=await(await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&viewbox=${cerca}&q=`+encodeURIComponent(meta.texto))).json();
    if(!r)return $('estado').textContent='No encontré ese destino. Agrega la colonia o ciudad.';p={lat:+r.lat,lng:+r.lon}}
   await trazar(p);
-  $('top').hidden=true;$('nav').hidden=false;$('estado').textContent='';radio(true);
+  $('top').hidden=true;$('nav').hidden=false;$('estado').textContent='';
   siguiendo=true;rumbo=rumboRuta();noDormir(true);pintar();vista(true);avanzar()}catch(x){fallo(x)}};
 
 async function trazar(destino,previo){
@@ -524,33 +492,29 @@ function avanzar(){if(!viaje||!pos)return;
 async function noDormir(si){if(window.NaviApp)return NaviApp.pantalla(si||$('pantalla').checked);try{if(si){if(navigator.wakeLock)candadoNav=await navigator.wakeLock.request('screen')}else if(candadoNav){await candadoNav.release();candadoNav=null}}catch(x){}}
 function calcRumbo(a,b){const r=Math.PI/180,y=Math.sin((b.lng-a.lng)*r)*Math.cos(b.lat*r),x=Math.cos(a.lat*r)*Math.sin(b.lat*r)-Math.sin(a.lat*r)*Math.cos(b.lat*r)*Math.cos((b.lng-a.lng)*r);return(Math.atan2(y,x)/r+360)%360}
 function terminar(){vista(false);viaje=null;siguiendo=false;noDormir(false);if(linea)linea.remove();if(flechaYo)flechaYo.remove();linea=flechaYo=null;quitarPin();
- $('nav').hidden=true;$('top').hidden=false;radio(false);$('estado').textContent='';pintar()}
+ $('nav').hidden=true;$('top').hidden=false;$('estado').textContent='';pintar()}
 $('terminar').onclick=terminar;
 
-// Pestaña para esconder o mostrar la barra del radio
-function radio(oculto){$('bot').classList.toggle('plegado',oculto);
- $('bot').classList.toggle('subiendo',!oculto);$('pestana').setAttribute('aria-expanded',!oculto);
- $('pestana').textContent=oculto?'▴':'▾'}
-$('pestana').onclick=()=>radio(!$('bot').classList.contains('plegado'));
 // Controles del mapa
-new ResizeObserver(()=>$('controles').style.setProperty('--alto',$('bot').offsetHeight+22+'px')).observe($('bot'));
 $('miPos').onclick=()=>{if(!pos)return $('estado').textContent='Activa tu GPS.';if(viaje){siguiendo=true;vista(true);mapa.setView(pos,17)}else mapa.setView(pos,16)};
 $('mas').onclick=()=>mapa.zoomIn();$('menos').onclick=()=>mapa.zoomOut();
 mapa.on('dragstart',()=>siguiendo=false);
 
-// Tonos, vibración y modo noche
-for(const e of['entrante','finRx','alerta','fin','ocupado']){const c=$('tono_'+e);c.value=estilo(e);c.onchange=()=>{localStorage['tono_'+e]=c.value;tono(e)}}
-$('vibraOcupado').checked=localStorage.vibraOcupado!=='0';$('vibraOcupado').onchange=e=>localStorage.vibraOcupado=e.target.checked?'1':'0';
+// Modo noche
 function noche(){const m=localStorage.noche||'auto',h=new Date().getHours();document.body.classList.toggle('noche',m==='si'||m==='auto'&&(h>=19||h<7))}
 $('noche').value=localStorage.noche||'auto';$('noche').onchange=e=>{localStorage.noche=e.target.value;noche()};noche();setInterval(noche,60000);
 
 // Mapa a pantalla completa: ahí se agregan las rutas; la ruta activa sigue al salir
-$('full').onclick=()=>{const f=document.body.classList.toggle('full');$('full').textContent=f?'✕':'⛶';$('full').setAttribute('aria-pressed',f);if(viaje)radio(f)};
+$('full').onclick=()=>{const f=document.body.classList.toggle('full');$('full').textContent=f?'✕':'⛶';$('full').setAttribute('aria-pressed',f)};
 // Aviso de actualización: cada vez más seguido, y nunca manejando ni hablando
 let velocidad=0;
 function vigilarVersion(){const N=window.NaviApp,mia=N&&N.diagnostico?String(JSON.parse(N.diagnostico()).version):'';let nueva,ultima=0,tic=0;
  const mayor=(a,b)=>a.localeCompare(b,undefined,{numeric:true})>0;
- const revisar=()=>{if(!nueva||!mia||!mayor(nueva.version,mia)){$('nueva').hidden=true;return}
+ const estadoTexto=()=>{if(!mia)return'Solo se puede verificar desde la app instalada.';
+  if(!nueva||!nueva.version)return'Tienes la versión más reciente ('+mia+').';
+  return mayor(nueva.version,mia)?'Hay una nueva versión disponible: '+nueva.version+' (tienes la '+mia+').':'Tienes la versión más reciente ('+mia+').'};
+ const revisar=()=>{$('miActualizacion').textContent=estadoTexto();
+  if(!nueva||!mia||!mayor(nueva.version,mia)){$('nueva').hidden=true;return}
   const clave='aviso_'+nueva.version,desde=Number(localStorage[clave]||(localStorage[clave]=Date.now())),dias=(Date.now()-desde)/86400000;
   const cada=(dias<1?10:dias<2?5:2)*60000;
   // Tercer día: se cuentan las horas con la app en pantalla
@@ -558,17 +522,18 @@ function vigilarVersion(){const N=window.NaviApp,mia=N&&N.diagnostico?String(JSO
   if(dias>=2&&document.visibilityState==='visible')localStorage[uso]=Number(localStorage[uso]||0)+paso;
   const fijo=(dias>=3||Number(localStorage[uso]||0)>=7200000)&&!dueno;$('despues').hidden=fijo;
   if(velocidad>2||viaje){$('nueva').hidden=true;return}
-  if(presionado||!fijo&&Date.now()-ultima<cada)return;
+  if(Date.now()-ultima<cada&&!fijo)return;
   $('nuevaTexto').textContent='Instala la versión '+nueva.version+'. Tienes la '+mia+'.';$('nueva').hidden=false;ultima=Date.now()};
  subs.push(db.doc('ajustes/actualizacion').onSnapshot(x=>{nueva=x.data();if(nueva)nueva.version=String(nueva.version||'');ultima=0;revisar()},()=>{}));
  setInterval(revisar,5000);
  $('despues').onclick=()=>{$('nueva').hidden=true;ultima=Date.now()};
  $('actualizar').onclick=()=>{$('nueva').hidden=!$('despues').hidden;ultima=Date.now();window.open(nueva.enlace)};
+ $('verificarActualizacion').onclick=revisar;
  if(dueno){const d=document.createElement('details'),t=document.createElement('summary'),v=document.createElement('input'),l=document.createElement('input'),b=document.createElement('button'),r=document.createElement('div');
   t.textContent='⬆️ Actualización de choferes';v.placeholder='Versión nueva, ej. 3.1';v.inputMode='decimal';l.placeholder='Pega el enlace de Drive';b.textContent='Publicar';r.textContent='Tu versión: '+mia;
-  v.style.cssText=l.style.cssText='width:100%;margin:6px 0';d.append(t,v,l,b,r);$('panelAjustes').append(d);
+  v.style.cssText=l.style.cssText='width:100%;margin:6px 0';d.append(t,v,l,b,r);$('panelActChoferes').append(d);
   const d2=document.createElement('details'),t2=document.createElement('summary'),v2=v.cloneNode(),l2=l.cloneNode(),b2=document.createElement('button'),r2=document.createElement('div');
-  t2.textContent='⬆️ Actualización de pasajeros';b2.textContent='Publicar';l2.placeholder='Enlace de Drive de la APK de pasajero';d2.append(t2,v2,l2,b2,r2);$('panelAjustes').append(d2);
+  t2.textContent='⬆️ Actualización de pasajeros';b2.textContent='Publicar';l2.placeholder='Enlace de Drive de la APK de pasajero';d2.append(t2,v2,l2,b2,r2);$('panelActClientes').append(d2);
   b2.onclick=async()=>{const n=v2.value.trim(),e=l2.value.trim();
    if(n&&(!/^\d+(\.\d+)*$/.test(n)||!e.startsWith('https://')))return r2.textContent='Revisa la versión y que el enlace empiece con https://';
    try{await db.doc('ajustes/actualizacion').set({versionPasajero:n,enlacePasajero:e},{merge:true});r2.textContent=n?'Publicado: versión '+n:'Aviso quitado.'}catch(x){r2.textContent='No se pudo publicar: '+x.message}};
@@ -576,40 +541,14 @@ function vigilarVersion(){const N=window.NaviApp,mia=N&&N.diagnostico?String(JSO
    if(n&&(!/^\d+(\.\d+)*$/.test(n)||!e.startsWith('https://')))return r.textContent='Revisa la versión y que el enlace empiece con https://';
    try{await db.doc('ajustes/actualizacion').set({version:n,enlace:e},{merge:true});r.textContent=n?'Publicado: versión '+n:'Aviso quitado.'}catch(x){r.textContent='No se pudo publicar: '+x.message}}}}
 
-// Supervisores: solo el administrador principal los asigna, por correo
+// Asignar rol: solo el administrador principal asigna el rol de admin, por correo
 function supervisores(){if(!dueno)return;
  const d=document.createElement('details'),t=document.createElement('summary'),c=document.createElement('input'),b=document.createElement('button'),r=document.createElement('div'),l=document.createElement('div');
- t.textContent='👮 Supervisores';c.type='email';c.placeholder='Correo con el que inicia sesión';c.style.cssText='width:100%;margin:6px 0';b.textContent='Asignar supervisor';d.append(t,c,b,r,l);$('panelUsuarios').append(d);
+ t.textContent='🛡️ Asignar rol de administrador';c.type='email';c.placeholder='Correo con el que inicia sesión';c.style.cssText='width:100%;margin:6px 0';b.textContent='Asignar rol';d.append(t,c,b,r,l);$('panelUsuarios').append(d);
  b.onclick=async()=>{const e=c.value.trim().toLowerCase();if(!/^[^\s\/@]+@[^\s\/@]+\.[^\s\/@]+$/.test(e))return r.textContent='Escribe un correo válido.';
   try{await db.doc('supervisores/'+e).set({t:ahora()});c.value='';r.textContent='Asignado. Debe cerrar sesión y volver a entrar.'}catch(x){r.textContent='No se pudo. Publica las reglas nuevas en Firebase.'}};
  subs.push(db.collection('supervisores').onSnapshot(s=>{l.textContent='';s.forEach(x=>{const f=document.createElement('button');f.textContent=x.id+'  ✕';
-  f.onclick=()=>confirm('¿Quitar como supervisor a '+x.id+'?')&&x.ref.delete().catch(fallo);l.append(f)})},()=>{}))}
-
-// Perfil y Ajustes: dos bloques separados, cada uno con su propio encabezado
-{const nit=document.createElement('label');nit.className='aj';nit.innerHTML='Mapa<select id="nitido"><option value="1">Nítido</option><option value="0">Letras grandes</option></select>';
- const fila=i=>$(i).closest('label'),menuCaja=$('menu');
- // Se quitan los encabezados fijos que traía el HTML original (ya no se usan)
- menuCaja.querySelectorAll(':scope>h2,:scope>br').forEach(x=>x.remove());
- // RADIO PAUSADO (temporal): se ocultan sus dos secciones del menú sin quitar su código.
- // Para que vuelvan a aparecer, cambia RADIO_PAUSADO a false.
- const RADIO_PAUSADO=true;
- // --- Perfil: bloque propio, siempre visible ---
- const hPerfil=document.createElement('h2');hPerfil.textContent='👤 Perfil';
- menuCaja.append(hPerfil,$('fotoGrande'),fila('foto'),$('perfil'));
- // Reportar una incidencia: la ve el administrador en Incidencias
- const bInc=document.createElement('button');bInc.textContent='⚠️ Reportar incidencia';bInc.style.cssText='width:100%;margin-top:10px';
- bInc.onclick=()=>{const texto=prompt('Describe lo que pasó:');if(!texto||!texto.trim())return;
-  db.collection('incidencias').add({tipo:'chofer',uid:yo,nombre:String(miDoc.nombre),taxi:String(miDoc.taxi),texto:texto.trim(),estado:'abierta',t:firebase.firestore.FieldValue.serverTimestamp()})
-   .then(()=>alert('Reportado. El administrador lo revisará.')).catch(x=>alert('No se pudo enviar: '+x.message))};
- menuCaja.append(bInc);
- // --- Ajustes: bloque propio, aparte del perfil (sin ajustes de sonido) ---
- const hAjustes=document.createElement('h2');hAjustes.textContent='⚙️ Ajustes';menuCaja.append(hAjustes);
- const secciones=[
-  ['📻 Ajustes de radio',[fila('silencio'),fila('sinRadio'),fila('volumen')]],
-  ['🗺️ Mapa y pantalla',[nit,fila('noche'),fila('pantalla'),$('centrar')]],
-  ['🕘 Historial de radio',[$('historial')]]].filter(([t])=>!RADIO_PAUSADO||(t!=='📻 Ajustes de radio'&&t!=='🕘 Historial de radio'));
- for(const[t,nodos]of secciones){const d=document.createElement('details'),tit=document.createElement('summary');d.name='ajustes';tit.textContent=t;d.append(tit,...nodos);menuCaja.append(d)}
- $('nitido').value=localStorage.nitido||'1';$('nitido').onchange=e=>{localStorage.nitido=e.target.value;ponerCapa()}}
+  f.onclick=()=>confirm('¿Quitar el rol de administrador a '+x.id+'?')&&x.ref.delete().catch(fallo);l.append(f)})},()=>{}))}
 
 // Servicios de pasajeros: primero el taxi más cercano; cada 20 s se suma el siguiente
 const ESPERA=20000,JUNTAR=4000;
@@ -639,7 +578,7 @@ function servicios(latir){
    if(!ocultas.has(clave))lista.push([i,d,false,c[yo]])}
   dibujar(lista);
   const activo=lista.some(x=>x[2]);if(activo!==enServicio){enServicio=activo;publicar()}}
- function sonar(){navigator.vibrate&&navigator.vibrate([400,200,400]);tono('entrante','elegante');setTimeout(()=>tono('entrante','elegante'),500)}
+ function sonar(){navigator.vibrate&&navigator.vibrate([400,200,400]);tono('elegante');setTimeout(()=>tono('elegante'),500)}
  let chico=false,clientes=[],ultimaLista=[];
  function dibujar(lista){
   const nueva=JSON.stringify(lista.map(([i,d,m])=>[i,d.viaje,m]));if(nueva===firma)return;firma=nueva;$('sols').innerHTML='';
@@ -648,7 +587,7 @@ function servicios(latir){
   clientes.forEach(m=>m.remove());clientes=[];
   for(const [i,d,mia] of lista){if(!d.origen)continue;
    clientes.push(L.circleMarker(d.origen,{radius:13,color:'#fff',weight:4,fillColor:'#a855f7',fillOpacity:1}).addTo(mapa).bindTooltip('<span class="et">🙋 '+esc(d.nombre)+'</span>',{permanent:true,direction:'top'}));
-   if(mia&&!viaje&&pos&&!ultimaLista.includes(claves.find(k=>k.startsWith(i)))){siguiendo=false;mapa.fitBounds([[pos.lat,pos.lng],[d.origen.lat,d.origen.lng]],{paddingTopLeft:[40,$('top').offsetHeight+40],paddingBottomRight:[80,$('bot').offsetHeight+110],maxZoom:16})}}
+   if(mia&&!viaje&&pos&&!ultimaLista.includes(claves.find(k=>k.startsWith(i)))){siguiendo=false;mapa.fitBounds([[pos.lat,pos.lng],[d.origen.lat,d.origen.lng]],{paddingTopLeft:[40,$('top').offsetHeight+40],paddingBottomRight:[80,150],maxZoom:16})}}
   ultimaLista=claves;if(!lista.length)return;
   const plegar=document.createElement('button'),titulo=()=>plegar.textContent=(chico?'▲ Ver ':'▼ Ocultar ')+(lista[0][2]?'servicio de '+lista[0][1].nombre:'solicitudes ('+lista.length+')');
   plegar.id='plegar';titulo();$('sols').append(plegar);
@@ -676,7 +615,7 @@ function servicios(latir){
   // Las cancelaciones del operador quedan anotadas para el administrador, junto con el motivo
   if(estado==='cancelada')db.collection('cancelaciones').add({uid:yo,taxi:String(miDoc.taxi),nombre:String(miDoc.nombre),cliente:String(s&&s.nombre||''),motivo:motivo||'',t:firebase.firestore.FieldValue.serverTimestamp()}).catch(fallo);
   // Queda en el historial (para el panel de estadísticas del administrador)
-  db.collection('historial').add({estado,taxi:String(miDoc.taxi),cliente:String(s&&s.nombre||''),motivo:motivo||'',t:firebase.firestore.FieldValue.serverTimestamp()}).catch(fallo);
+  db.collection('historial').add({uid:yo,estado,taxi:String(miDoc.taxi),cliente:String(s&&s.nombre||''),motivo:motivo||'',t:firebase.firestore.FieldValue.serverTimestamp()}).catch(fallo);
   $('libre').checked=true;latir();if(viaje)terminar()}catch(x){fallo(x)}}
  // Ventanita para pedir el motivo antes de cancelar (chofer o pasajero)
  function pedirMotivo(opciones,onListo,reportar){
@@ -700,8 +639,7 @@ function servicios(latir){
   salir.onclick=()=>caja.remove();caja.append(salir);
   document.body.append(caja)}
  // la tarjeta va debajo del panel que esté a la vista
- const abajo=new ResizeObserver(()=>document.body.style.setProperty('--abajo',$('bot').offsetHeight+22+'px'));abajo.observe($('bot'));
-  const medir=new ResizeObserver(()=>document.body.style.setProperty('--arriba',(($('nav').hidden?$('top'):$('nav')).offsetHeight+8)+'px'));medir.observe($('top'));medir.observe($('nav'));
+ const medir=new ResizeObserver(()=>document.body.style.setProperty('--arriba',(($('nav').hidden?$('top'):$('nav')).offsetHeight+8)+'px'));medir.observe($('top'));medir.observe($('nav'));
 }
 
 // Administrador: Operadores (altas y activos) y Avisos (cambios y cancelaciones)
@@ -817,10 +755,9 @@ function verAdministrador(){
    for(const d of docs.slice(0,300)){const e=elem('div',`<b>Taxi ${esc(d.taxi)}</b>${d.cliente?' · Cliente '+esc(d.cliente):''}<br>${d.t?esc(cuando(d.t.toDate())):''}${d.motivo?'<br>Motivo: '+esc(d.motivo):''}`,cajaV);e.className='fila'}
   }catch(x){cajaV.innerHTML='<p>No se pudo cargar: '+esc(x.message)+'</p>'}}
  $('viajesFiltro').onchange=$('viajesPeriodo').onchange=viajes;
- // Clientes: lista completa (solo administrador principal)
+ // Clientes: lista completa (todos los usuarios registrados)
  async function clientesTab(){
   const cajaC=$('listaClientes');cajaC.innerHTML='';
-  if(!dueno)return elem('p','Esta sección solo está disponible para el administrador principal.',cajaC);
   try{
    const docs=(await db.collection('pasajeros').limit(500).get()).docs;
    if(!docs.length)return elem('p','Sin clientes registrados.',cajaC);
@@ -830,22 +767,6 @@ function verAdministrador(){
     if(activo)mini(e,'Reactivar',()=>r.delete(),'¿Reactivar a '+(d.nombre||'este cliente')+'?');
     else for(const[t,dias]of[['Suspender 1 día',1],['Suspender 7 días',7]])mini(e,t,()=>r.set({nombre:d.nombre||'',email:d.email||'',telefono:d.telefono||'',hasta:T.fromMillis(Date.now()+dias*DIA)}),'¿'+t+' a '+(d.nombre||'este cliente')+'?')}
   }catch(x){cajaC.innerHTML='<p>No se pudo cargar: '+esc(x.message)+'</p>'}}
- // Logins: quién ha entrado y cuándo
- async function loginsChoferes(){
-  const caja=$('listaLoginsChoferes');caja.innerHTML='';
-  try{
-   const docs=(await db.collection('logins_choferes').orderBy('t','desc').limit(200).get()).docs.map(x=>x.data());
-   if(!docs.length)return elem('p','Sin registros todavía.',caja);
-   for(const d of docs)elem('div',`<b>Taxi ${esc(d.taxi)} - ${esc(d.nombre)}</b><br>${d.t?esc(cuando(d.t.toDate())):''}`,caja).className='fila';
-  }catch(x){caja.innerHTML='<p>No se pudo cargar: '+esc(x.message)+'</p>'}}
- async function loginsClientes(){
-  const caja=$('listaLoginsClientes');caja.innerHTML='';
-  if(!dueno)return elem('p','Esta sección solo está disponible para el administrador principal.',caja);
-  try{
-   const docs=(await db.collection('logins_clientes').orderBy('t','desc').limit(200).get()).docs.map(x=>x.data());
-   if(!docs.length)return elem('p','Sin registros todavía.',caja);
-   for(const d of docs)elem('div',`<b>${esc(d.nombre)}</b><br>${d.t?esc(cuando(d.t.toDate())):''}`,caja).className='fila';
-  }catch(x){caja.innerHTML='<p>No se pudo cargar: '+esc(x.message)+'</p>'}}
  // Incidencias reportadas por choferes o clientes
  async function incidenciasTab(){
   const caja=$('listaIncidencias');caja.innerHTML='';
@@ -861,14 +782,14 @@ function verAdministrador(){
   elem('p','Entras con '+esc(auth.currentUser.email)+' ('+(dueno?'Administrador':'Supervisor')+')',caja);
   const b=document.createElement('button');b.textContent='Cerrar sesión';b.onclick=()=>$('salir').click();caja.append(b)}
  // Menú lateral del panel de administrador
+ // "Asignar rol" y las dos "Actualización" solo las ve el administrador principal
+ document.querySelectorAll('[data-sec="AsignarRol"],[data-sec="ActualizacionChoferes"],[data-sec="ActualizacionClientes"]').forEach(b=>b.hidden=!dueno);
  let vistaActual='Inicio';
  function mostrarSeccion(nombre){vistaActual=nombre;
   document.querySelectorAll('.secAdmin').forEach(s=>s.hidden=s.id!=='sec'+nombre);
   document.querySelectorAll('.navA').forEach(b=>b.classList.toggle('activo',b.dataset.sec===nombre));
   if(nombre==='Viajes')viajes();
   else if(nombre==='Clientes')clientesTab();
-  else if(nombre==='LoginsChoferes')loginsChoferes();
-  else if(nombre==='LoginsClientes')loginsClientes();
   else if(nombre==='Incidencias')incidenciasTab();
   else if(nombre==='Cuenta')cuentaTab()}
  document.querySelectorAll('#navAdmin .navA').forEach(b=>b.onclick=()=>mostrarSeccion(b.dataset.sec));
