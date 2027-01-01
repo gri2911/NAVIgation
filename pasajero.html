@@ -124,24 +124,35 @@ function avisar(d){const t=d&&d.estado==='aceptada'&&{llegando:'📍 Ya voy lleg
  window.NaviApp&&NaviApp.avisar('SATELITAXI',t);
  try{navigator.vibrate&&navigator.vibrate([500,200,500,200,500]);audio=audio||new AudioContext();
   for(const s of[0,.4,.8]){const o=audio.createOscillator();o.frequency.value=880;o.connect(audio.destination);o.start(audio.currentTime+s);o.stop(audio.currentTime+s+.25)}}catch(x){}}
-// Tiempo estimado: se consulta dónde va la unidad cada 30 segundos
+// Tiempo estimado: se consulta dónde va la unidad cada 30 segundos.
+// Recién aceptada la tarifa, la app del chofer tarda unos segundos en mandar su ubicación:
+// mientras, se calcula con la distancia que ya tenía al pedir el taxi y se vuelve a consultar cada 5 segundos
 let relojEta,claveEta='';
 function estimar(d){const activo=d&&d.estado==='aceptada'&&d.aviso!=='afuera',clave=activo?d.taxi+d.viaje:'';
- if(clave===claveEta)return;claveEta=clave;clearInterval(relojEta);$('eta').textContent=activo?'⏱️ Calculando tiempo de llegada...':'';if(!activo)return;
- const sinDato=()=>{if(clave===claveEta)$('eta').textContent='⏱️ Tiempo de llegada no disponible por ahora'};
- const calcular=async()=>{try{const t=(await db.doc('rastreo/'+d.taxi).get()).data();if(!t)return sinDato();if(clave!==claveEta)return;
-   let metros,segundos;
-   try{const r=(await(await fetch(`https://router.project-osrm.org/route/v1/driving/${t.lng},${t.lat};${d.origen.lng},${d.origen.lat}?overview=false`)).json()).routes[0];metros=r.distance;segundos=r.duration}
-   catch(x){metros=L.latLng(t.lat,t.lng).distanceTo(d.origen)*1.4;segundos=metros/(25/3.6)}
-   if(clave!==claveEta)return;const min=Math.max(1,Math.round(segundos/60));
-   $('eta').textContent=`⏱️ Llega en ${min} min aprox. (${metros<1000?Math.round(metros)+' m':(metros/1000).toFixed(1)+' km'})`}catch(x){sinDato()}};
- calcular();relojEta=setInterval(calcular,30000)}
+ if(clave===claveEta)return;claveEta=clave;clearTimeout(relojEta);$('eta').textContent=activo?'⏱️ Calculando tiempo de llegada...':'';if(!activo)return;
+ const inicio=Date.now(),previa=Number((d.candidatos||{})[d.taxi]),sigue=()=>clave===claveEta;
+ const poner=(metros,segundos)=>{const min=Math.max(1,Math.round(segundos/60));
+  $('eta').textContent=`⏱️ Llega en ${min} min aprox. (${metros<1000?Math.round(metros)+' m':(metros/1000).toFixed(1)+' km'})`};
+ const sinDato=()=>{const reciente=Date.now()-inicio<120000;
+  if(reciente&&previa>=0)poner(previa*1.4,previa*1.4/(25/3.6));
+  else $('eta').textContent=reciente?'⏱️ Calculando tiempo de llegada...':'⏱️ Esperando la ubicación de tu taxi...';
+  return reciente?5000:30000};
+ const calcular=async()=>{let espera=30000;
+  try{const t=(await db.doc('rastreo/'+d.taxi).get()).data();if(!sigue())return;
+   if(!t)espera=sinDato();
+   else{let metros,segundos;
+    try{const r=(await(await fetch(`https://router.project-osrm.org/route/v1/driving/${t.lng},${t.lat};${d.origen.lng},${d.origen.lat}?overview=false`)).json()).routes[0];metros=r.distance;segundos=r.duration}
+    catch(x){metros=L.latLng(t.lat,t.lng).distanceTo(d.origen)*1.4;segundos=metros/(25/3.6)}
+    if(!sigue())return;poner(metros,segundos)}}
+  catch(x){if(!sigue())return;espera=sinDato()}
+  relojEta=setTimeout(calcular,espera)};
+ calcular()}
 function mostrar(d){window.conServicio=!!d&&(d.estado==='buscando'||d.estado==='aceptada');window.NaviApp&&NaviApp.activo(!!d&&(d.estado==='buscando'||d.estado==='aceptada'));clearTimeout(reloj);avisar(d);estimar(d);
  if(!d||d.estado==='terminada'||d.estado==='cancelada'){vista('pedir');if(d&&d.estado==='cancelada')decir('El servicio se canceló.');prepararMapa();return}
  decir('');vista('estado');
  $('aceptarTarifa').hidden=!(d.estado==='buscando'&&d.oferta);
  if(d.estado==='buscando'&&d.oferta){$('titulo').textContent='Un taxi te propone una tarifa';$('taxi').textContent='$'+d.oferta.monto;
-  $('detalle').textContent=(d.oferta.taxiNombre||'Un chofer')+' puede hacer tu viaje por este precio. Si aceptas, ese taxi vendrá por ti.'}
+  $('detalle').textContent=''}
  else if(d.estado==='buscando'){$('titulo').textContent='Buscando el taxi más cercano...';$('taxi').textContent='';$('detalle').textContent='Deja esta página abierta.';
   const queda=300000-(d.t?Date.now()-d.t.toMillis():0);reloj=setTimeout(async()=>{await cancelar();decir('No hubo taxi disponible. Intenta otra vez.')},Math.max(0,queda))}
  else{$('titulo').textContent='Va en camino tu taxi';$('taxi').textContent=d.taxiNum;$('detalle').textContent=d.taxiNombre+' · Placas '+d.placas+(d.tarifa?' · Tarifa acordada: $'+d.tarifa:'')}}
@@ -217,10 +228,10 @@ async function suspendido(){try{const x=(await db.doc('suspendidos/'+yo).get()).
 const N=window.NaviApp,el=i=>document.getElementById(i),mia=N&&N.diagnostico?String(JSON.parse(N.diagnostico()).version):'';let info,abierto=0,cerrado=false;
 const revisar=()=>{const v=String(info&&info.versionPasajero||'');
  if(!mia||!v||!info.enlacePasajero||v.localeCompare(mia,undefined,{numeric:true})<=0||window.conServicio){el('nueva').hidden=true;return}
- const desde=Number(localStorage['aviso_'+v]||(localStorage['aviso_'+v]=Date.now())),dias=(Date.now()-desde)/86400000,ultima=Number(localStorage.avisoVisto||0),hace=Date.now()-ultima;
- // Semana 1: una vez al día. Semana 2: cada hora. Después: cada 30 minutos
+ const desde=Number(localStorage['aviso_'+v]||(localStorage['aviso_'+v]=Date.now())),dias=(Date.now()-desde)/86400000,ultima=Number(localStorage['visto_'+v]||0),hace=Date.now()-ultima;
+ // Cada versión nueva avisa de inmediato, aunque hoy ya se haya visto el aviso de otra. Semana 1: una vez al día. Semana 2: cada hora. Después: cada 30 minutos
  const toca=dias<7?hace>86400000:dias<14?hace>3600000:hace>1800000;
- if(!toca)return;el('nuevaTexto').textContent='Instala la versión '+v+' para seguir pidiendo tu taxi sin problemas.';el('nueva').hidden=false;localStorage.avisoVisto=Date.now()};
+ if(!toca)return;el('nuevaTexto').textContent='Instala la versión '+v+' para seguir pidiendo tu taxi sin problemas.';el('nueva').hidden=false;localStorage['visto_'+v]=Date.now()};
 db.doc('ajustes/actualizacion').onSnapshot(x=>{info=x.data();revisar()},()=>{});
 setInterval(revisar,30000);
 el('despues').onclick=()=>el('nueva').hidden=true;
