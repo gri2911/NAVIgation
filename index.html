@@ -12,8 +12,17 @@ input,select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid
 #login input{width:100%}button{background:#1e78c9;color:#fff;border:0;font-weight:700}
 [hidden]{display:none!important}
 .fila{border-bottom:1px solid #445;padding:10px 0}
-.stat{background:var(--campo);border:1px solid var(--linea);border-radius:14px;padding:12px 16px;min-width:120px}
-.stat b{display:block;font-size:1.6rem;color:var(--oro)}.stat span{font-size:.85rem;opacity:.8}
+.stat{background:var(--campo);border:1px solid var(--linea);border-radius:14px;padding:12px 16px;min-width:130px;box-shadow:0 4px 10px #0004;position:relative;overflow:hidden}
+.stat b{display:block;font-size:1.7rem;color:#fff;margin-top:2px}.stat span{font-size:.82rem;opacity:.9}.stat .ic{position:absolute;right:10px;top:10px;font-size:1.3rem;opacity:.5}
+.stat.azul{background:linear-gradient(135deg,#1e88e5,#0d47a1);border-color:#1565c0}
+.stat.naranja{background:linear-gradient(135deg,#f6a823,#c9720a);border-color:#c9720a}
+.stat.teal{background:linear-gradient(135deg,#21c7b8,#0c8f83);border-color:#0c8f83}
+.stat.verde{background:linear-gradient(135deg,#34ad54,#1b7a36);border-color:#1b7a36}
+.stat.rojo{background:linear-gradient(135deg,#e5372b,#a31f17);border-color:#a31f17}
+.stat.gris{background:linear-gradient(135deg,#78879a,#4a5562);border-color:#4a5562}
+.stat.negro{background:linear-gradient(135deg,#343a42,#14171b);border-color:#14171b}
+.stat.beige{background:linear-gradient(135deg,#e7dcc6,#b9ab8c);border-color:#b9ab8c}
+.stat.beige b,.stat.beige span{color:#2a2414}
 .navA{background:var(--campo);color:var(--texto);border:1px solid var(--linea);padding:8px 12px;font-size:.85rem;border-radius:10px;font-weight:400}
 .navA.activo{background:var(--oro);color:#1a1303;border-color:var(--oro);font-weight:700}
 @media(min-width:760px){#navAdmin{flex-direction:column;position:fixed;top:70px;left:24px;width:190px}.navA{text-align:left}
@@ -49,6 +58,8 @@ input[type=range]{accent-color:var(--oro);padding:0;vertical-align:middle}
 #cab{grid-column:span 6;display:flex;align-items:center;gap:10px;position:relative}
 #cab>img{width:38px;height:38px;border-radius:10px}#cab b{font-size:1.35rem;color:var(--oro)}#cab small{opacity:.6}
 #top #avatar{margin-left:auto;width:44px;height:44px;padding:0;border-radius:50%;border:2px solid var(--oro);background:var(--campo) center/cover}
+#top #btnMisViajes,#top #btnAjustes{width:44px;height:44px;padding:0;border-radius:50%;font-size:1.2rem;box-shadow:none}
+#top #btnAjustes{margin-left:0}
 #drop{position:absolute;right:0;top:52px;z-index:20;display:flex;flex-direction:column;gap:6px;padding:8px;width:190px;background:var(--panel);border:1px solid var(--linea);border-radius:14px;box-shadow:0 10px 24px #000a}
 #drop button{background:var(--campo);color:var(--texto);text-align:left}
 #top #destino{grid-column:span 4}#top #ruta{grid-column:span 2}#top #gmaps,#top #verAdmin{grid-column:span 3}
@@ -83,12 +94,12 @@ button.tocado{animation:tocado .6s}
 #terminar{background:#ff2d20}.aj{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0}
 body.noche .leaflet-tile{filter:url(#mapaNoche)}body.noche .leaflet-container{background:#1b2a40}body.noche button{filter:brightness(.88)}
 :root{--fondo:#0a3d73;--panel:#0d3366;--campo:#124a8f;--linea:#2f86dd;--oro:#e5372b;--azul:#1e88e5;--texto:#fff}
-html,#login,#menu,#ajustes,#admin,#avisos{background:var(--fondo)}#top,#nav,#elige{background:rgba(10,45,85,.97)}
+html,#login,#menu,#ajustes,#misviajes,#admin,#avisos{background:var(--fondo)}#top,#nav,#elige{background:rgba(10,45,85,.97)}
 body{background:radial-gradient(ellipse 120% 60% at 50% -10%,#3aa3ef 0%,#1464ad 35%,var(--fondo) 70%) fixed}
 input[type=checkbox]:checked{background-color:#2979ff!important}
-#menu label,#menu .aj,#ajustes label,#ajustes .aj{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--linea);border-radius:14px;padding:12px 14px;margin:8px 0}
-#menu #perfil label{display:block}#menu br,#ajustes br{display:none}#menu h2,#ajustes h2{margin-top:26px}#menu select,#ajustes select{max-width:55%}
-#perfil input{margin-top:6px}#cerrarMenu,#centrar,#cerrarAjustes{width:100%}#menu .fila,#ajustes .fila{background:var(--panel);border:1px solid var(--linea)}
+#menu label,#menu .aj,#ajustes label,#ajustes .aj,#misviajes label,#misviajes .aj{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--linea);border-radius:14px;padding:12px 14px;margin:8px 0}
+#menu #perfil label{display:block}#menu br,#ajustes br,#misviajes br{display:none}#menu h2,#ajustes h2,#misviajes h2{margin-top:26px}#menu select,#ajustes select,#misviajes select{max-width:55%}
+#perfil input{margin-top:6px}#cerrarMenu,#centrar,#cerrarAjustes,#cerrarMisViajes{width:100%}#menu .fila,#ajustes .fila,#misviajes .fila{background:var(--panel);border:1px solid var(--linea)}
 #controles #full{position:fixed;left:0;top:52%;min-width:34px;width:34px;height:56px;padding:0;border-radius:0 14px 14px 0;font-size:1.2rem}
 body:not(.full) #top #destino,body:not(.full) #top #ruta,body:not(.full) #gm,body:not(.full) #sinred{display:none}
 body.full #top>:not(#destino):not(#ruta):not(#gm):not(#sinred){display:none!important}body.full #top #gm,body.full #top #sinred{grid-column:span 3}
@@ -121,7 +132,7 @@ body.full #controles #full{border:2px solid var(--oro);color:var(--oro);opacity:
 <input id="nombre" placeholder="Nombre"><input id="telefono" type="tel" placeholder="Teléfono"><input id="placas" placeholder="Placas"><input id="taxi" placeholder="Número de taxi">
 <button id="registrar">Registrarme</button><p id="aviso" role="status"></p><button id="salir0" hidden>Salir</button></div>
 <div id="top" class="caja" hidden>
-<div id="cab"><img src="icon.png" alt=""><b>STX CHOFER</b><small>v48</small><button id="btnAjustes" aria-label="Ajustes">⚙️</button><button id="avatar" aria-label="Mi cuenta">👤</button>
+<div id="cab"><img src="icon.png" alt=""><b>STX CHOFER</b><small>v48</small><button id="btnMisViajes" aria-label="Mis viajes">🚕</button><button id="btnAjustes" aria-label="Ajustes">⚙️</button><button id="avatar" aria-label="Mi cuenta">👤</button>
 <div id="drop" hidden><button id="verMenu">Ver perfil</button><button id="salir">Cerrar sesión</button></div></div>
 <label><input type="checkbox" id="visible"> Visible a compañeros</label>
 <label><input type="checkbox" id="libre" checked> Disponible</label>
@@ -149,10 +160,12 @@ body.full #controles #full{border:2px solid var(--oro);color:var(--oro);opacity:
 <label class="aj">Mapa<select id="nitido"><option value="1">Nítido</option><option value="0">Letras grandes</option></select></label>
 <label class="aj">Modo noche<select id="noche"><option value="auto">Automático (7 pm a 7 am)</option><option value="si">Siempre</option><option value="no">Apagado</option></select></label>
 <button id="centrar">Centrar mapa en mí</button>
-<h2>🚕 Viajes</h2><label class="aj">Periodo<select id="misViajesPeriodo"><option value="hoy">Hoy</option><option value="semana">Esta semana</option><option value="mes">Este mes</option><option value="todo">Todo</option></select></label><div id="misViajes"></div>
 <h2>✂️ Corte</h2><button id="agregarCorte">➕ Agregar corte</button><div id="misCortes"></div>
 <h2>🔄 Actualización</h2><div id="miActualizacion"></div><button id="verificarActualizacion">Buscar actualización</button>
 <div id="soloAdmin" hidden><h2>🛠️ Administración</h2><button id="abrirAdmin">Panel de administración</button></div>
+</div>
+<div id="misviajes" class="caja" hidden><button id="cerrarMisViajes">Volver al mapa</button>
+<h2>🚕 Mis viajes</h2><label class="aj">Periodo<select id="misViajesPeriodo"><option value="hoy">Hoy</option><option value="semana">Esta semana</option><option value="mes">Este mes</option><option value="todo">Todo</option></select></label><div id="misViajes"></div>
 </div>
 <div id="admin" class="caja" hidden>
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><button id="cerrar">‹ Mapa</button><b style="color:var(--oro)">STX Admin</b><span style="width:56px"></span></div>
@@ -168,7 +181,7 @@ body.full #controles #full{border:2px solid var(--oro);color:var(--oro);opacity:
 <button class="navA" data-sec="Cuenta">🙍 Cuenta</button>
 </nav>
 <div id="secInicio" class="secAdmin"><h2>Panel principal</h2>
-<div id="resumen"><label class="aj">Ver historial de<select id="periodoResumen"><option value="hoy">Hoy</option><option value="mes">Este mes</option></select></label><div id="cajasResumen" style="display:flex;flex-wrap:wrap;gap:10px;margin:10px 0"></div></div></div>
+<div id="resumen"><p id="fechaResumen" style="opacity:.75;margin:2px 0 10px;font-size:.95rem"></p><label class="aj">Ver historial de<select id="periodoResumen"><option value="hoy">Hoy</option><option value="mes">Este mes</option><option value="todo">Todo (histórico)</option></select></label><div id="cajasResumen" style="display:flex;flex-wrap:wrap;gap:10px;margin:10px 0"></div></div></div>
 <div id="secViajes" class="secAdmin" hidden><h2>Viajes</h2>
 <label class="aj">Ver<select id="viajesFiltro"><option value="curso">En curso</option><option value="terminada">Terminados</option><option value="cancelada">Cancelados</option></select></label>
 <label class="aj">Periodo<select id="viajesPeriodo"><option value="hoy">Hoy</option><option value="semana">Esta semana</option><option value="mes">Este mes</option><option value="todo">Todo</option></select></label>
@@ -241,6 +254,7 @@ auth.onAuthStateChanged(async u=>{
 async function iniciar(d){
  entro=true;$('login').hidden=true;$('top').hidden=$('controles').hidden=false;$('verAdmin').hidden=$('verAvisos').hidden=!admin;
  $('full').hidden=!window.NaviApp;// el botón de expandir el mapa a pantalla completa solo aplica dentro de la app
+ $('btnAjustes').hidden=!window.NaviApp;// Ajustes (sonido, corte, actualización) solo aplica dentro de la app; en la página web no se necesita
  // Queda registrado en "Logins Choferes" del panel de administrador
  db.collection('logins_choferes').add({uid:yo,nombre:String(d.nombre),taxi:String(d.taxi),t:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{});
  const yoPub=db.doc('publico/'+yo);
@@ -351,7 +365,10 @@ function ajustesChofer(){
  $('centrar').onclick=()=>{if(pos){mapa.setView(pos,15);$('ajustes').hidden=true}};
  $('soloAdmin').hidden=!admin;
  $('abrirAdmin').onclick=()=>{$('ajustes').hidden=true;$('admin').hidden=false};
- misViajes();misCortes();
+ misCortes();
+ $('btnMisViajes').onclick=()=>$('misviajes').hidden=false;
+ $('cerrarMisViajes').onclick=()=>$('misviajes').hidden=true;
+ misViajes();
 }
 
 // Mis viajes: historial propio del chofer (requiere el campo uid en historial)
@@ -698,27 +715,31 @@ function verAdministrador(){
   const total=cambios.length+chof.length+clientes.length;$('verAvisos').textContent=total?`Avisos (${total})`:'Avisos'}
  // Panel principal: conteos en vivo (ahora mismo) + historial (desde que se activó esto, no hay datos de antes)
  let solPend=0,solCurso=0,loginsHoy=0;
- const caja=(n,t)=>'<div class="stat"><b>'+n+'</b><span>'+t+'</span></div>';
+ const caja=(n,t,cls,ic)=>'<div class="stat '+cls+'"><span class="ic">'+ic+'</span><b>'+n+'</b><span>'+t+'</span></div>';
  const inicioDia=()=>{const h=new Date();return firebase.firestore.Timestamp.fromDate(new Date(h.getFullYear(),h.getMonth(),h.getDate()))};
  async function contarLoginsHoy(){try{
    const hoy=inicioDia(),docs=(await db.collection('logins_choferes').where('t','>=',hoy).get()).docs.length
     +(await db.collection('logins_clientes').where('t','>=',hoy).get()).docs.length;
    loginsHoy=docs}catch(x){loginsHoy=0}}
  async function resumen(){const periodo=$('periodoResumen').value,ahoraD=new Date();
-  let desde;
-  if(periodo==='mes')desde=new Date(ahoraD.getFullYear(),ahoraD.getMonth(),1);
-  else desde=new Date(ahoraD.getFullYear(),ahoraD.getMonth(),ahoraD.getDate());
-  const T2=firebase.firestore.Timestamp.fromDate(desde);
+  $('fechaResumen').textContent='📅 '+String(ahoraD.getDate()).padStart(2,'0')+'-'+String(ahoraD.getMonth()+1).padStart(2,'0')+'-'+ahoraD.getFullYear();
   try{
-   const docs=(await db.collection('historial').where('t','>=',T2).get()).docs.map(x=>x.data());
+   let docs;
+   if(periodo==='todo')docs=(await db.collection('historial').limit(5000).get()).docs.map(x=>x.data());
+   else{
+    const desde=periodo==='mes'?new Date(ahoraD.getFullYear(),ahoraD.getMonth(),1):new Date(ahoraD.getFullYear(),ahoraD.getMonth(),ahoraD.getDate());
+    const T2=firebase.firestore.Timestamp.fromDate(desde);
+    docs=(await db.collection('historial').where('t','>=',T2).get()).docs.map(x=>x.data());
+   }
    const fin=docs.filter(x=>x.estado==='terminada').length,canc=docs.filter(x=>x.estado==='cancelada').length;
-   const c=await db.collection('pasajeros').get(),clientesTxt=caja(c.size,'Clientes registrados');
+   const c=await db.collection('pasajeros').get(),clientesTxt=caja(c.size,'Clientes registrados','beige','👥');
    await contarLoginsHoy();
    const activos=usuarios.filter(x=>x.d.aprobado&&!castigado(x.d)&&!x.d.baja).length;
-   $('cajasResumen').innerHTML=caja(docs.length,periodo==='mes'?'Viajes este mes':'Viajes hoy')
-    +caja(solPend,'Pendientes ahora')+caja(solCurso,'En curso ahora')
-    +caja(fin,'Finalizados')+caja(canc,'Cancelados')
-    +caja(activos+'/'+usuarios.length,'Choferes activos')+clientesTxt+caja(loginsHoy,'Logins hoy')}
+   const etiquetaViajes=periodo==='mes'?'Viajes este mes':periodo==='todo'?'Viajes totales (plataforma)':'Viajes hoy';
+   $('cajasResumen').innerHTML=caja(docs.length,etiquetaViajes,'azul','🚕')
+    +caja(solPend,'Buscando chofer','naranja','⏳')+caja(solCurso,'Viajes en curso','teal','🟢')
+    +caja(fin,'Finalizados','verde','✅')+caja(canc,'Cancelados','rojo','❌')
+    +caja(activos+'/'+usuarios.length,'Choferes activos','gris','🪪')+clientesTxt+caja(loginsHoy,'Logins hoy','negro','🔑')}
   catch(x){$('cajasResumen').innerHTML='<p>No se pudo calcular (revisa las reglas de Firebase): '+esc(x.message)+'</p>'}}
  $('periodoResumen').onchange=resumen;
  subs.push(db.collection('solicitudes').where('estado','==','buscando').onSnapshot(s=>{solPend=s.size;resumen()},()=>{}));
