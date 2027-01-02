@@ -1,6 +1,6 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="pagina" content="56"><title>SATELITAXI</title><meta name="theme-color" content="#0a3d73">
+<meta name="pagina" content="57"><title>SATELITAXI</title><meta name="theme-color" content="#0a3d73">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 :root{color-scheme:dark;--fondo:#0a3d73;--panel:#0d3366;--campo:#124a8f;--linea:#2f86dd;--oro:#e5372b;--azul:#1e88e5;--texto:#fff}
@@ -22,7 +22,7 @@ button.tocado{animation:tocado .6s}
 #fotoGrande{display:block;width:120px;height:120px;border-radius:50%;border:3px solid var(--oro);object-fit:cover;margin-bottom:8px}
 #llego{background:#22a565;color:#fff;border-radius:16px;padding:18px;font-size:1.5rem;font-weight:700;text-align:center;animation:pulso 1s ease-in-out 5}
 @keyframes pulso{50%{transform:scale(1.04);box-shadow:0 0 0 8px #22a56566}}
-#eta{font-size:1.3rem;font-weight:700;color:var(--oro)}#eta:empty{display:none}
+#eta{font-size:1.3rem;font-weight:700;color:var(--oro)}#eta:empty{display:none}#mapaViaje{height:42vh;min-height:240px;border-radius:14px;margin:8px 0 12px}#eliminarCaja{border:2px solid #e5372b;border-radius:14px;padding:12px;margin:10px 0;background:var(--panel)}button.rojo{background:#c62828;box-shadow:none}
 body.noche .leaflet-tile{filter:url(#mapaNoche)}body.noche .leaflet-container{background:var(--panel)}
 h2{color:var(--oro);border-bottom:1px solid var(--linea);padding-bottom:6px}
 </style></head><body>
@@ -41,14 +41,17 @@ h2{color:var(--oro);border-bottom:1px solid var(--linea);padding-bottom:6px}
 <div class="campo"><input id="origen" placeholder="¿Dónde estás?"><button id="mapaOrigen" class="gris">🗺️ Elegir en mapa</button></div>
 <div class="campo"><input id="destino" placeholder="¿A dónde vas?"><button id="mapaDestino" class="gris">🗺️ Elegir en mapa</button></div>
 <button id="solicitar">Solicitar taxi</button></div>
-<div id="estado" hidden><div id="llego" role="alert" hidden></div><h2 id="titulo"></h2><div id="taxi"></div><p id="detalle"></p><p id="eta" role="status"></p><button id="aceptarTarifa" hidden>Aceptar</button><button id="cancelar" class="gris">Cancelar</button></div>
-<p id="aviso" role="status"></p><p id="pagina" style="text-align:center;opacity:.6;font-size:.8rem">Página v56</p><button id="cuenta" aria-label="Mi cuenta" hidden>👤</button>
+<div id="estado" hidden><div id="llego" role="alert" hidden></div><h2 id="titulo"></h2><div id="taxi"></div><p id="detalle"></p><p id="eta" role="status"></p><div id="mapaViaje" hidden></div><button id="aceptarTarifa" hidden>Aceptar</button><button id="cancelar" class="gris">Cancelar</button></div>
+<p id="aviso" role="status"></p><p id="pagina" style="text-align:center;opacity:.6;font-size:.8rem">Página v57</p><button id="cuenta" aria-label="Mi cuenta" hidden>👤</button>
 <div id="menu" hidden><h2>Mi cuenta</h2><div id="datos" hidden><img id="fotoGrande" alt="Mi foto" hidden><label>Foto de perfil<input id="foto" type="file" accept="image/*"></label><p id="micorreo"></p><label>Nombre<input id="edNombre"></label><label>Teléfono<input id="edTelefono" type="tel"></label>
 <label>Colonia<input id="edColonia"></label><label>Dirección de casa<input id="edCasa"></label>
 <button id="guardar">Guardar cambios</button><p id="resultado" role="status"></p></div>
 <p id="miVersion" role="status"></p><button id="buscarAct" class="gris">🔄 Buscar actualización</button>
 <button id="reportar" class="gris">⚠️ Reportar incidencia</button>
-<button id="salir" class="gris">Cerrar sesión</button><button id="volver" class="gris">Volver</button></div>
+<button id="salir" class="gris">Cerrar sesión</button>
+<button id="eliminar" class="gris">🗑️ Eliminar mi cuenta</button>
+<div id="eliminarCaja" hidden><b>¿Eliminar tu cuenta?</b><p>Se borran tu perfil, foto, teléfono, dirección y tu última solicitud. No se puede deshacer.</p><p>La base conserva el registro de viajes, cancelaciones y reportes ya hechos.</p>
+<input id="eliminarClave" type="password" autocomplete="current-password" placeholder="Escribe tu contraseña"><button id="eliminarSi" class="rojo">Eliminar definitivamente</button><button id="eliminarNo" class="gris">No eliminar</button><p id="eliminarAviso" role="status"></p></div><button id="volver" class="gris">Volver</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-auth-compat.js"></script>
@@ -98,6 +101,27 @@ $('guardar').onclick=async()=>{const nombre=$('edNombre').value.trim(),telefono=
  $('resultado').textContent='Guardando...';
  const n={nombre,telefono};for(const[k,i]of EXTRAS)n[k]=$(i).value.trim();
  try{await db.doc('pasajeros/'+yo).update(n);Object.assign(perfil,n);$('resultado').textContent='Datos guardados.'}catch(e){$('resultado').textContent='No se pudo guardar: '+e.message}};
+// Eliminar cuenta: pide la contraseña, borra los datos del pasajero y al final su acceso
+const cerrarEliminar=()=>{$('eliminarCaja').hidden=true;$('eliminarClave').value=$('eliminarAviso').textContent=''};
+$('eliminar').onclick=()=>{$('eliminarCaja').hidden=false;$('eliminarCaja').scrollIntoView({behavior:'smooth'})};
+$('eliminarNo').onclick=cerrarEliminar;
+$('eliminarSi').onclick=async()=>{const di=t=>$('eliminarAviso').textContent=t,clave=$('eliminarClave').value,u=auth.currentUser,b=$('eliminarSi');
+ if(window.conServicio)return di('Tienes un taxi pedido. Cancélalo o termina el viaje primero.');
+ if(!clave)return di('Escribe tu contraseña.');
+ b.disabled=true;di('Eliminando...');
+ try{await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,clave));
+  const castigo=(await db.doc('suspendidos/'+yo).get()).data();
+  if(castigo&&castigo.hasta.toDate()>new Date())return di('Tu cuenta está suspendida. Pide a la base que la elimine.');
+  // Un chofer usa el mismo correo en las dos apps: en ese caso su acceso de chofer no se toca
+  const chofer=(await db.doc('users/'+yo).get()).exists||(await db.doc('admins/'+yo).get()).exists;
+  if(parar){parar();parar=null}
+  const sol=db.doc('solicitudes/'+yo);if((await sol.get()).exists)await sol.delete();
+  await db.doc('pasajeros/'+yo).delete();localStorage.removeItem('pasajero');
+  if(chofer){alert('Se borraron tus datos de pasajero. Tu cuenta de chofer sigue activa.');await auth.signOut()}
+  else{await u.delete();alert('Tu cuenta se eliminó.')}
+  location.reload()}
+ catch(x){di(['auth/invalid-credential','auth/wrong-password'].includes(x.code)?'La contraseña no es correcta.':x.code==='permission-denied'?'No se pudo eliminar. Avisa a la base.':ERRORES[x.code]||'No se pudo eliminar: '+x.message)}
+ finally{b.disabled=false}};
 $('salir').onclick=async()=>{await auth.signOut();location.reload()};
 
 auth.onAuthStateChanged(async u=>{decir('');$('cuenta').hidden=!u;if(!u)return vista('acceso');yo=u.uid;if(!u.emailVerified)await u.reload().catch(()=>{});if(!auth.currentUser.emailVerified)return vista('verificar');entrar(auth.currentUser)});
@@ -128,9 +152,22 @@ function avisar(d){const t=d&&d.estado==='aceptada'&&{llegando:'📍 Ya voy lleg
 // Tiempo estimado: se consulta dónde va la unidad cada 30 segundos.
 // Recién aceptada la tarifa, la app del chofer tarda unos segundos en mandar su ubicación:
 // mientras, se calcula con la distancia que ya tenía al pedir el taxi y se vuelve a consultar cada 5 segundos
+// El mapa del viaje usa esa misma consulta, así que no gasta lecturas de más
+let mapaV,unidad,casaV,rutaV,sigueV=true;
+function verMapa(d){const caja=$('mapaViaje');caja.hidden=!d;if(!d)return;
+ if(!mapaV){mapaV=L.map(caja).setView(d.origen,15);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:19,detectRetina:true}).addTo(mapaV);
+  mapaV.on('dragstart',()=>sigueV=false);// si mueve el mapa a mano, ya no se acomoda solo
+  casaV=L.circleMarker(d.origen,{radius:11,color:'#fff',weight:3,fillColor:'#1769e0',fillOpacity:1}).addTo(mapaV).bindTooltip('Tú',{permanent:true,direction:'bottom'})}
+ sigueV=true;casaV.setLatLng(d.origen);if(unidad)unidad.remove();if(rutaV)rutaV.remove();unidad=rutaV=null;
+ setTimeout(()=>{mapaV.invalidateSize();mapaV.setView(d.origen,15)},50)}
+function moverTaxi(d,t,camino){if(!mapaV)return;const p=[t.lat,t.lng];
+ if(!unidad)unidad=L.marker(p,{icon:L.divIcon({className:'',html:'<div style="font-size:34px;line-height:36px;text-align:center">🚕</div>',iconSize:[36,36]}),zIndexOffset:1000}).addTo(mapaV).bindTooltip('Taxi '+String(d.taxiNum||'').replace(/[<>&]/g,''),{permanent:true,direction:'top',offset:[0,-14]});
+ else unidad.setLatLng(p);
+ if(camino){if(rutaV)rutaV.remove();rutaV=L.polyline(camino.map(([x,y])=>[y,x]),{color:'#1e88e5',weight:5,opacity:.8}).addTo(mapaV)}
+ if(sigueV)mapaV.fitBounds([p,[d.origen.lat,d.origen.lng]],{padding:[45,45],maxZoom:17})}
 let relojEta,claveEta='';
 function estimar(d){const activo=d&&d.estado==='aceptada'&&d.aviso!=='afuera',clave=activo?d.taxi+d.viaje:'';
- if(clave===claveEta)return;claveEta=clave;clearTimeout(relojEta);$('eta').textContent=activo?'⏱️ Calculando tiempo de llegada...':'';if(!activo)return;
+ if(clave===claveEta)return;claveEta=clave;clearTimeout(relojEta);$('eta').textContent=activo?'⏱️ Calculando tiempo de llegada...':'';verMapa(activo&&d.origen?d:null);if(!activo)return;
  const inicio=Date.now(),previa=Number((d.candidatos||{})[d.taxi]),sigue=()=>clave===claveEta;
  const poner=(metros,segundos)=>{const min=Math.max(1,Math.round(segundos/60));
   $('eta').textContent=`⏱️ Llega en ${min} min aprox. (${metros<1000?Math.round(metros)+' m':(metros/1000).toFixed(1)+' km'})`};
@@ -141,10 +178,10 @@ function estimar(d){const activo=d&&d.estado==='aceptada'&&d.aviso!=='afuera',cl
  const calcular=async()=>{let espera=30000;
   try{const t=(await db.doc('rastreo/'+d.taxi).get()).data();if(!sigue())return;
    if(!t)espera=sinDato();
-   else{let metros,segundos;
-    try{const r=(await(await fetch(`https://router.project-osrm.org/route/v1/driving/${t.lng},${t.lat};${d.origen.lng},${d.origen.lat}?overview=false`)).json()).routes[0];metros=r.distance;segundos=r.duration}
+   else{let metros,segundos,camino;moverTaxi(d,t);
+    try{const r=(await(await fetch(`https://router.project-osrm.org/route/v1/driving/${t.lng},${t.lat};${d.origen.lng},${d.origen.lat}?overview=full&geometries=geojson`)).json()).routes[0];metros=r.distance;segundos=r.duration;camino=r.geometry&&r.geometry.coordinates}
     catch(x){metros=L.latLng(t.lat,t.lng).distanceTo(d.origen)*1.4;segundos=metros/(25/3.6)}
-    if(!sigue())return;poner(metros,segundos)}}
+    if(!sigue())return;poner(metros,segundos);if(camino)moverTaxi(d,t,camino)}}
   catch(x){if(!sigue())return;espera=sinDato()}
   relojEta=setTimeout(calcular,espera)};
  calcular()}
