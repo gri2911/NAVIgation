@@ -1,6 +1,6 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="pagina" content="57"><title>STX CHOFER</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0a3d73">
+<meta name="pagina" content="59"><title>STX CHOFER</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0a3d73">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;font:16px system-ui,sans-serif;background:#0a3d73;color:#fff}
@@ -154,6 +154,22 @@ input[type=checkbox]:checked::after{content:"SÍ";right:auto;left:9px}
 #corteCajas{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin:12px 0}
 #corteCajas div{background:var(--panel);border:1px solid var(--linea);border-radius:14px;padding:10px 4px;text-align:center}#corteCajas i{font-style:normal;font-size:1.4rem;display:block}#corteCajas b{display:block;font-size:1.25rem;margin:2px 0}#corteCajas span{font-size:.78rem;line-height:1.2;display:block}
 #secjCorte>button{width:100%;margin:6px 0}#corteVolver{background:var(--campo);border:1px solid var(--linea)}
+</style><style>/* Computadora de la base: solo en la página web (en la app no existe body.pc) */
+#panelPc{display:none}
+@media(min-width:1000px){
+body.pc #admin{padding:18px 28px 28px 262px}body.pc #navAdmin{top:24px;width:222px;gap:4px!important;flex-wrap:nowrap!important;max-height:calc(100vh - 34px);overflow-y:auto;padding-right:8px;box-sizing:border-box}body.pc .navA{padding:13px 14px;font-size:1rem}
+body.pc #secInicio h2,body.pc .secAdmin h2{margin-top:6px}
+body.pc #resumen{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 20px}body.pc #resumen .aj{justify-content:flex-end;margin:0}body.pc #cajasResumen,body.pc #panelPc{grid-column:1/-1}
+body.pc #cajasResumen{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px!important;margin:14px 0 20px!important}
+body.pc .stat{padding:20px 22px;min-width:0}body.pc .stat b{font-size:2.6rem;line-height:1.1}body.pc .stat span{font-size:1.02rem}body.pc .stat .ic{font-size:2.1rem;right:18px;top:18px}
+body.pc #panelPc{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px;align-items:start}
+.pcCaja{background:var(--panel);border:1px solid var(--linea);border-radius:18px;padding:16px 20px}.pcCaja h3{margin:0 0 10px;font-size:1.15rem}.pcRollo{max-height:max(300px,calc(100vh - 470px));overflow:auto}
+.pcCaja table{width:100%;border-collapse:collapse;font-size:.98rem}.pcCaja th{position:sticky;top:0;background:var(--panel);text-align:left;font-size:.82rem;opacity:.95;padding:6px 8px}.pcCaja td{padding:10px 8px;border-top:1px solid #ffffff26;overflow-wrap:anywhere}
+.pcCaja th:last-child,.pcCaja td:last-child{text-align:right;white-space:nowrap}
+body.pc #lista,body.pc #listaClientes,body.pc #listaViajes,body.pc #listaIncidencias{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;align-items:stretch}
+body.pc #lista>:not(.fila),body.pc #listaClientes>:not(.fila),body.pc #listaViajes>:not(.fila),body.pc #listaIncidencias>:not(.fila){grid-column:1/-1;margin:6px 0 0}
+body.pc .secAdmin .fila{margin:0;line-height:1.5;overflow-wrap:anywhere}body.pc #lista .fila img{width:60px;height:60px;margin-left:10px}}
+@media(min-width:1000px) and (max-width:1250px){body.pc #panelPc{grid-template-columns:1fr}}
 </style></head><body>
 <div id="mapa"></div>
 <div id="login" class="caja"><h1>STX CHOFER</h1>
@@ -162,7 +178,7 @@ input[type=checkbox]:checked::after{content:"SÍ";right:auto;left:9px}
 <input id="nombre" placeholder="Nombre"><input id="telefono" type="tel" placeholder="Teléfono"><input id="placas" placeholder="Placas"><input id="taxi" placeholder="Número de taxi">
 <button id="registrar">Registrarme</button><p id="aviso" role="status"></p><button id="salir0" hidden>Salir</button></div>
 <div id="top" class="caja" hidden>
-<div id="cab"><img src="icon.png" alt=""><b>STX CHOFER</b><small>v57</small><button id="btnMisViajes" aria-label="Mis viajes">🚕</button><button id="btnAjustes" aria-label="Ajustes">⚙️</button><button id="avatar" aria-label="Mi cuenta">👤</button>
+<div id="cab"><img src="icon.png" alt=""><b>STX CHOFER</b><small>v59</small><button id="btnMisViajes" aria-label="Mis viajes">🚕</button><button id="btnAjustes" aria-label="Ajustes">⚙️</button><button id="avatar" aria-label="Mi cuenta">👤</button>
 <div id="drop" hidden><button id="verMenu">Ver perfil</button><button id="salir">Cerrar sesión</button></div></div>
 <label style="grid-column:1/-1"><input type="checkbox" id="libre" checked> Disponible</label>
 <label id="lblTodos" hidden><input type="checkbox" id="verTodos"> 📍 Ver todos</label>
@@ -229,7 +245,8 @@ input[type=checkbox]:checked::after{content:"SÍ";right:auto;left:9px}
 <button class="navA" data-sec="Cuenta">🙍 Cuenta</button>
 </nav>
 <div id="secInicio" class="secAdmin"><h2>Panel principal</h2>
-<div id="resumen"><p id="fechaResumen" style="opacity:.75;margin:2px 0 10px;font-size:.95rem"></p><label class="aj">Ver historial de<select id="periodoResumen"><option value="hoy">Hoy</option><option value="mes">Este mes</option></select></label><div id="cajasResumen" style="display:flex;flex-wrap:wrap;gap:10px;margin:10px 0"></div></div></div>
+<div id="resumen"><p id="fechaResumen" style="opacity:.75;margin:2px 0 10px;font-size:.95rem"></p><label class="aj">Ver historial de<select id="periodoResumen"><option value="hoy">Hoy</option><option value="mes">Este mes</option></select></label><div id="cajasResumen" style="display:flex;flex-wrap:wrap;gap:10px;margin:10px 0"></div>
+<div id="panelPc"><div class="pcCaja"><h3>🚕 Últimos viajes</h3><div class="pcRollo" id="pcViajes"></div></div><div class="pcCaja"><h3>🪪 Choferes</h3><div class="pcRollo" id="pcChoferes"></div></div></div></div></div>
 <div id="secViajes" class="secAdmin" hidden><h2>Viajes</h2>
 <label class="aj">Ver<select id="viajesFiltro"><option value="curso">En curso</option><option value="terminada">Terminados</option><option value="cancelada">Cancelados</option></select></label>
 <label class="aj">Periodo<select id="viajesPeriodo"><option value="hoy">Hoy</option><option value="semana">Esta semana</option><option value="mes">Este mes</option><option value="todo">Todo</option></select></label>
@@ -736,7 +753,8 @@ function servicios(latir){
   for(const [i,d,mia,dist] of lista){const e=document.createElement('div');e.className='sol';e.hidden=chico;
    e.innerHTML=`<b>${mia?'Tu servicio':'Piden taxi a '+metros(dist)}</b><br>${esc(d.nombre)}<br>Está en: ${esc(d.origenTexto)||'punto en el mapa'}<br>Va a: ${esc(d.destinoTexto)}${mia?`<br><a href="tel:${esc(d.telefono)}">Llamar ${esc(d.telefono)}</a>`:''}<br>`;
    const boton=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;e.append(b)};
-   const ir=m=>{meta=m;$('hacia').textContent='Ir a: '+m.texto;$('elige').hidden=false};
+   // Los servicios se navegan en Google Maps; la navegación de la app sigue disponible al marcar un punto en el mapa
+   const ir=m=>{if(!m.punto&&!m.texto)return alert('Este servicio no tiene destino marcado.');meta=m;$('gmaps').onclick()};
    if(mia){boton('Ir por pasajero',()=>ir({punto:d.origen,texto:d.nombre}));boton('Ir al destino',()=>ir({punto:d.destino,texto:d.destinoTexto}));
     for(const[t,v]of[['🏠 En domicilio','afuera']])boton(t,async e=>{const b=e.currentTarget;
      try{await ref(i).update({aviso:v});b.textContent='✓ Aviso enviado';setTimeout(()=>b.textContent=t,3000)}catch(x){alert('No se pudo enviar el aviso: '+x.message)}});
@@ -872,6 +890,14 @@ function verAdministrador(){
  let memo=null,clientesN=null,clientesT=0;
  async function datosResumen(periodo,consultar){if(!memo||memo.periodo!==periodo||Date.now()-memo.t>300000){const m=memo={periodo,t:Date.now(),p:consultar()};m.p.catch(()=>{if(memo===m)memo=null})}return memo.p}
  async function contarClientes(){if(clientesN===null||Date.now()-clientesT>3600000){clientesT=Date.now();clientesN=(await db.collection('pasajeros').get()).size}return clientesN}
+ // Computadora de la base: usa los mismos datos ya leídos, sin consultas de más
+ const pc=!window.NaviApp;document.body.classList.toggle('pc',pc);let docsPc=[];
+ function panelPc(){if(!pc||$('admin').hidden||vistaActual!=='Inicio')return;
+  const ms=d=>d.t?d.t.toMillis():0,tabla=(cab,filas,vacio)=>filas.length?'<table><thead><tr>'+cab.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+filas.map(f=>'<tr>'+f.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'<p>'+vacio+'</p>';
+  $('pcViajes').innerHTML=tabla(['Fecha y hora','Taxi','Cliente','Estado','Tarifa'],[...docsPc].sort((a,b)=>ms(b)-ms(a)).slice(0,50).map(d=>[d.t?esc(d.t.toDate().toLocaleString('es-MX',{day:'2-digit',month:'2-digit',hour:'numeric',minute:'2-digit'})):'',esc(d.taxi),esc(d.cliente)||'—',d.estado==='terminada'?'✅ Finalizado':'❌ Cancelado'+(d.motivo?'<br><small>'+esc(d.motivo)+'</small>':''),d.estado==='terminada'&&Number(d.tarifa)>0?'$'+Number(d.tarifa).toLocaleString('es-MX'):'—']),'Ningún viaje en este periodo.');
+  const hechos={};for(const d of docsPc)if(d.estado==='terminada')hechos[d.uid]=(hechos[d.uid]||0)+1;
+  const orden=x=>{const g=gente[x.u];return g&&enLinea(g)?(g.libre?0:1):2};
+  $('pcChoferes').innerHTML=tabla(['Taxi','Chofer','Ahora','Viajes'],usuarios.filter(x=>x.d.aprobado&&!x.d.baja&&!castigado(x.d)).sort((a,b)=>orden(a)-orden(b)||(hechos[b.u]||0)-(hechos[a.u]||0)).map(x=>[esc(x.d.taxi),esc(x.d.nombre),['🟢 Disponible','🔴 Ocupado','⚪ Desconectado'][orden(x)],hechos[x.u]||0]),'Sin choferes activos.')}
  async function resumen(){if($('admin').hidden||document.hidden||vistaActual!=='Inicio')return;const periodo=$('periodoResumen').value,ahoraD=new Date();
   $('fechaResumen').textContent='📅 '+String(ahoraD.getDate()).padStart(2,'0')+'-'+String(ahoraD.getMonth()+1).padStart(2,'0')+'-'+ahoraD.getFullYear();
   try{
@@ -883,6 +909,7 @@ function verAdministrador(){
    }
    const n=await contarClientes();await contarLoginsHoy();return[docs,n]});
    if(periodo!==$('periodoResumen').value)return;
+   docsPc=docs;panelPc();
    const fin=docs.filter(x=>x.estado==='terminada').length,canc=docs.filter(x=>x.estado==='cancelada').length;
    const clientesTxt=caja(nClientes,'Clientes registrados','beige','👥');
    const activos=usuarios.filter(x=>x.d.aprobado&&!castigado(x.d)&&!x.d.baja).length;
@@ -895,7 +922,7 @@ function verAdministrador(){
  $('periodoResumen').onchange=resumen;
  subs.push(db.collection('solicitudes').where('estado','==','buscando').onSnapshot(s=>{solPend=s.size;resumen()},()=>{}));
  subs.push(db.collection('solicitudes').where('estado','==','aceptada').onSnapshot(s=>{solCurso=s.size;resumen()},()=>{}));
- const dibujar=()=>{operadores();avisos();resumen()};alVerGente=operadores;
+ const dibujar=()=>{operadores();avisos();resumen()};alVerGente=()=>{operadores();panelPc()};
  function alerta(texto,alCerrar){const a=document.createElement('div'),b=document.createElement('button');a.id='anulado';a.setAttribute('role','alert');a.style.whiteSpace='pre-line';a.textContent=texto;
   b.textContent='Entendido';b.onclick=()=>{a.remove();alCerrar&&alCerrar()};a.append(b);document.getElementById('anulado')?.remove();document.body.append(a);
   try{navigator.vibrate&&navigator.vibrate([400,200,400]);tono('entrante')}catch(z){}

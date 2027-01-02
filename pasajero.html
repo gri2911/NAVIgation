@@ -1,6 +1,6 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="pagina" content="57"><title>SATELITAXI</title><meta name="theme-color" content="#0a3d73">
+<meta name="pagina" content="59"><title>SATELITAXI</title><meta name="theme-color" content="#0a3d73">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 :root{color-scheme:dark;--fondo:#0a3d73;--panel:#0d3366;--campo:#124a8f;--linea:#2f86dd;--oro:#e5372b;--azul:#1e88e5;--texto:#fff}
@@ -42,7 +42,7 @@ h2{color:var(--oro);border-bottom:1px solid var(--linea);padding-bottom:6px}
 <div class="campo"><input id="destino" placeholder="¿A dónde vas?"><button id="mapaDestino" class="gris">🗺️ Elegir en mapa</button></div>
 <button id="solicitar">Solicitar taxi</button></div>
 <div id="estado" hidden><div id="llego" role="alert" hidden></div><h2 id="titulo"></h2><div id="taxi"></div><p id="detalle"></p><p id="eta" role="status"></p><div id="mapaViaje" hidden></div><button id="aceptarTarifa" hidden>Aceptar</button><button id="cancelar" class="gris">Cancelar</button></div>
-<p id="aviso" role="status"></p><p id="pagina" style="text-align:center;opacity:.6;font-size:.8rem">Página v57</p><button id="cuenta" aria-label="Mi cuenta" hidden>👤</button>
+<p id="aviso" role="status"></p><p id="pagina" style="text-align:center;opacity:.6;font-size:.8rem">Página v59</p><button id="cuenta" aria-label="Mi cuenta" hidden>👤</button>
 <div id="menu" hidden><h2>Mi cuenta</h2><div id="datos" hidden><img id="fotoGrande" alt="Mi foto" hidden><label>Foto de perfil<input id="foto" type="file" accept="image/*"></label><p id="micorreo"></p><label>Nombre<input id="edNombre"></label><label>Teléfono<input id="edTelefono" type="tel"></label>
 <label>Colonia<input id="edColonia"></label><label>Dirección de casa<input id="edCasa"></label>
 <button id="guardar">Guardar cambios</button><p id="resultado" role="status"></p></div>
@@ -150,6 +150,7 @@ function avisar(d){const t=d&&d.estado==='aceptada'&&{llegando:'📍 Ya voy lleg
  try{navigator.vibrate&&navigator.vibrate([500,200,500,200,500]);audio=audio||new AudioContext();
   for(const s of[0,.4,.8]){const o=audio.createOscillator();o.frequency.value=880;o.connect(audio.destination);o.start(audio.currentTime+s);o.stop(audio.currentTime+s+.25)}}catch(x){}}
 // Tiempo estimado: se consulta dónde va la unidad cada 30 segundos.
+// La ruta se pide cada 2 minutos (o al minuto, si el taxi se salió de ella); entre una y otra se calcula aquí cuánto le falta
 // Recién aceptada la tarifa, la app del chofer tarda unos segundos en mandar su ubicación:
 // mientras, se calcula con la distancia que ya tenía al pedir el taxi y se vuelve a consultar cada 5 segundos
 // El mapa del viaje usa esa misma consulta, así que no gasta lecturas de más
@@ -165,10 +166,15 @@ function moverTaxi(d,t,camino){if(!mapaV)return;const p=[t.lat,t.lng];
  else unidad.setLatLng(p);
  if(camino){if(rutaV)rutaV.remove();rutaV=L.polyline(camino.map(([x,y])=>[y,x]),{color:'#1e88e5',weight:5,opacity:.8}).addTo(mapaV)}
  if(sigueV)mapaV.fitBounds([p,[d.origen.lat,d.origen.lng]],{padding:[45,45],maxZoom:17})}
+function restante(camino,t){const a=L.latLng(t.lat,t.lng),pts=camino.map(([x,y])=>L.latLng(y,x));let mejor=Infinity,falta=0,resto=[],acum=0;
+ for(let i=pts.length-1;i>0;i--){const p=pts[i-1],q=pts[i],largo=p.distanceTo(q),k=Math.cos(a.lat*Math.PI/180),dx=(q.lng-p.lng)*k,dy=q.lat-p.lat,d2=dx*dx+dy*dy;
+  const f=d2?Math.min(1,Math.max(0,((a.lng-p.lng)*k*dx+(a.lat-p.lat)*dy)/d2)):0,c=L.latLng(p.lat+f*dy,p.lng+f*(q.lng-p.lng)),lejos=a.distanceTo(c);
+  if(lejos<mejor){mejor=lejos;falta=acum+largo*(1-f);resto=[[t.lng,t.lat],[c.lng,c.lat],...camino.slice(i)]}acum+=largo}
+ return{lejos:mejor,metros:falta,camino:resto}}
 let relojEta,claveEta='';
 function estimar(d){const activo=d&&d.estado==='aceptada'&&d.aviso!=='afuera',clave=activo?d.taxi+d.viaje:'';
  if(clave===claveEta)return;claveEta=clave;clearTimeout(relojEta);$('eta').textContent=activo?'⏱️ Calculando tiempo de llegada...':'';verMapa(activo&&d.origen?d:null);if(!activo)return;
- const inicio=Date.now(),previa=Number((d.candidatos||{})[d.taxi]),sigue=()=>clave===claveEta;
+ let ruta=null,pedida=0;const inicio=Date.now(),previa=Number((d.candidatos||{})[d.taxi]),sigue=()=>clave===claveEta;
  const poner=(metros,segundos)=>{const min=Math.max(1,Math.round(segundos/60));
   $('eta').textContent=`⏱️ Llega en ${min} min aprox. (${metros<1000?Math.round(metros)+' m':(metros/1000).toFixed(1)+' km'})`};
  const sinDato=()=>{const reciente=Date.now()-inicio<120000;
@@ -178,10 +184,14 @@ function estimar(d){const activo=d&&d.estado==='aceptada'&&d.aviso!=='afuera',cl
  const calcular=async()=>{let espera=30000;
   try{const t=(await db.doc('rastreo/'+d.taxi).get()).data();if(!sigue())return;
    if(!t)espera=sinDato();
-   else{let metros,segundos,camino;moverTaxi(d,t);
-    try{const r=(await(await fetch(`https://router.project-osrm.org/route/v1/driving/${t.lng},${t.lat};${d.origen.lng},${d.origen.lat}?overview=full&geometries=geojson`)).json()).routes[0];metros=r.distance;segundos=r.duration;camino=r.geometry&&r.geometry.coordinates}
-    catch(x){metros=L.latLng(t.lat,t.lng).distanceTo(d.origen)*1.4;segundos=metros/(25/3.6)}
-    if(!sigue())return;poner(metros,segundos);if(camino)moverTaxi(d,t,camino)}}
+   else{moverTaxi(d,t);let r=ruta&&restante(ruta.camino,t);const edad=Date.now()-pedida;
+    if(!pedida||edad>=115000||r&&r.lejos>200&&edad>=55000){pedida=Date.now();
+     try{const n=(await(await fetch(`https://router.project-osrm.org/route/v1/driving/${t.lng},${t.lat};${d.origen.lng},${d.origen.lat}?overview=full&geometries=geojson`)).json()).routes[0];
+      ruta={camino:n.geometry.coordinates,ritmo:n.distance>0?n.duration/n.distance:3.6/25};r={lejos:0,metros:n.distance,camino:ruta.camino}}
+     catch(x){}
+     if(!sigue())return}
+    if(r&&r.lejos<=200){poner(r.metros,r.metros*ruta.ritmo);moverTaxi(d,t,r.camino)}
+    else{const m=L.latLng(t.lat,t.lng).distanceTo(d.origen)*1.4;poner(m,m*(ruta?ruta.ritmo:3.6/25))}}}
   catch(x){if(!sigue())return;espera=sinDato()}
   relojEta=setTimeout(calcular,espera)};
  calcular()}
