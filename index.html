@@ -1,6 +1,6 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="pagina" content="55"><title>STX CHOFER</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0a3d73">
+<meta name="pagina" content="56"><title>STX CHOFER</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0a3d73">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;font:16px system-ui,sans-serif;background:#0a3d73;color:#fff}
@@ -162,7 +162,7 @@ input[type=checkbox]:checked::after{content:"SÍ";right:auto;left:9px}
 <input id="nombre" placeholder="Nombre"><input id="telefono" type="tel" placeholder="Teléfono"><input id="placas" placeholder="Placas"><input id="taxi" placeholder="Número de taxi">
 <button id="registrar">Registrarme</button><p id="aviso" role="status"></p><button id="salir0" hidden>Salir</button></div>
 <div id="top" class="caja" hidden>
-<div id="cab"><img src="icon.png" alt=""><b>STX CHOFER</b><small>v55</small><button id="btnMisViajes" aria-label="Mis viajes">🚕</button><button id="btnAjustes" aria-label="Ajustes">⚙️</button><button id="avatar" aria-label="Mi cuenta">👤</button>
+<div id="cab"><img src="icon.png" alt=""><b>STX CHOFER</b><small>v56</small><button id="btnMisViajes" aria-label="Mis viajes">🚕</button><button id="btnAjustes" aria-label="Ajustes">⚙️</button><button id="avatar" aria-label="Mi cuenta">👤</button>
 <div id="drop" hidden><button id="verMenu">Ver perfil</button><button id="salir">Cerrar sesión</button></div></div>
 <label style="grid-column:1/-1"><input type="checkbox" id="libre" checked> Disponible</label>
 <label id="lblTodos" hidden><input type="checkbox" id="verTodos"> 📍 Ver todos</label>
@@ -229,7 +229,7 @@ input[type=checkbox]:checked::after{content:"SÍ";right:auto;left:9px}
 <button class="navA" data-sec="Cuenta">🙍 Cuenta</button>
 </nav>
 <div id="secInicio" class="secAdmin"><h2>Panel principal</h2>
-<div id="resumen"><p id="fechaResumen" style="opacity:.75;margin:2px 0 10px;font-size:.95rem"></p><label class="aj">Ver historial de<select id="periodoResumen"><option value="hoy">Hoy</option><option value="mes">Este mes</option><option value="todo">Todo (histórico)</option></select></label><div id="cajasResumen" style="display:flex;flex-wrap:wrap;gap:10px;margin:10px 0"></div></div></div>
+<div id="resumen"><p id="fechaResumen" style="opacity:.75;margin:2px 0 10px;font-size:.95rem"></p><label class="aj">Ver historial de<select id="periodoResumen"><option value="hoy">Hoy</option><option value="mes">Este mes</option></select></label><div id="cajasResumen" style="display:flex;flex-wrap:wrap;gap:10px;margin:10px 0"></div></div></div>
 <div id="secViajes" class="secAdmin" hidden><h2>Viajes</h2>
 <label class="aj">Ver<select id="viajesFiltro"><option value="curso">En curso</option><option value="terminada">Terminados</option><option value="cancelada">Cancelados</option></select></label>
 <label class="aj">Periodo<select id="viajesPeriodo"><option value="hoy">Hoy</option><option value="semana">Esta semana</option><option value="mes">Este mes</option><option value="todo">Todo</option></select></label>
@@ -876,8 +876,7 @@ function verAdministrador(){
   $('fechaResumen').textContent='📅 '+String(ahoraD.getDate()).padStart(2,'0')+'-'+String(ahoraD.getMonth()+1).padStart(2,'0')+'-'+ahoraD.getFullYear();
   try{
    const[docs,nClientes]=await datosResumen(periodo,async()=>{let docs;
-   if(periodo==='todo')docs=(await db.collection('historial').limit(5000).get()).docs.map(x=>x.data());
-   else{
+   {
     const desde=periodo==='mes'?new Date(ahoraD.getFullYear(),ahoraD.getMonth(),1):new Date(ahoraD.getFullYear(),ahoraD.getMonth(),ahoraD.getDate());
     const T2=firebase.firestore.Timestamp.fromDate(desde);
     docs=(await db.collection('historial').where('t','>=',T2).get()).docs.map(x=>x.data());
@@ -887,7 +886,7 @@ function verAdministrador(){
    const fin=docs.filter(x=>x.estado==='terminada').length,canc=docs.filter(x=>x.estado==='cancelada').length;
    const clientesTxt=caja(nClientes,'Clientes registrados','beige','👥');
    const activos=usuarios.filter(x=>x.d.aprobado&&!castigado(x.d)&&!x.d.baja).length;
-   const etiquetaViajes=periodo==='mes'?'Viajes este mes':periodo==='todo'?'Viajes totales (plataforma)':'Viajes hoy';
+   const etiquetaViajes=periodo==='mes'?'Viajes este mes':'Viajes hoy';
    $('cajasResumen').innerHTML=caja(docs.length,etiquetaViajes,'azul','🚕')
     +caja(solPend,'Buscando chofer','naranja','⏳')+caja(solCurso,'Viajes en curso','teal','🟢')
     +caja(fin,'Finalizados','verde','✅')+caja(canc,'Cancelados','rojo','❌')
