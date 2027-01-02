@@ -1,6 +1,6 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="pagina" content="52"><title>STX CHOFER</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0a3d73">
+<meta name="pagina" content="55"><title>STX CHOFER</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0a3d73">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;font:16px system-ui,sans-serif;background:#0a3d73;color:#fff}
@@ -138,7 +138,23 @@ body.full #controles #full{border:2px solid var(--oro);color:var(--oro);opacity:
 #ajustes .secAjustes label:has(select),#ajustes .secAjustes label:has([type=range]),#admin label.aj{display:flex;flex-direction:column;align-items:stretch;gap:6px}
 #ajustes .secAjustes select,#admin label.aj select{width:100%;max-width:100%}#ajustes input[type=checkbox],#admin input[type=checkbox]{flex:none}
 .secAjustes button{width:100%}.secAdmin .stat{flex:1 1 100%;min-width:0}}
-</style><style>.formAct label{display:block;margin:10px 0}.formAct input,.formAct select{display:block;width:100%;margin-top:4px}.formAct button{width:100%;margin-top:8px}.formAct .no{background:var(--campo);border:1px solid var(--linea)}</style></head><body>
+</style><style>.formAct label{display:block;margin:10px 0}.formAct input,.formAct select{display:block;width:100%;margin-top:4px}.formAct button{width:100%;margin-top:8px}.formAct .no{background:var(--campo);border:1px solid var(--linea)}</style><style>/* Interruptores: verde con SÍ cuando está activado, gris con NO cuando está apagado */
+input[type=checkbox]{position:relative;flex:none;width:60px;height:28px;border:2px solid #aab4c3;background:#4b5563!important}
+input[type=checkbox]:checked{border-color:#fff;background:#0a8a3a!important}
+input[type=checkbox]::before{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff}
+input[type=checkbox]:checked::before{left:35px}
+input[type=checkbox]::after{content:"NO";position:absolute;top:0;right:7px;line-height:24px;font-size:.74rem;font-weight:800;color:#fff}
+input[type=checkbox]:checked::after{content:"SÍ";right:auto;left:9px}
+#cab small{white-space:nowrap}
+#ajustes .fila br,#misviajes .fila br{display:inline}
+.corteCab{text-align:center;background:var(--panel);border:1px solid var(--linea);border-radius:18px 18px 0 0;padding:14px 10px}.corteCab .ic{font-size:2rem}.corteCab p{margin:4px 0 12px;opacity:.8;font-size:.88rem}
+#ajustes .corteCab h2{margin:4px 0;border:0;padding:0;font-size:1.3rem}#corteFecha{width:100%;margin:0;text-align:center;color-scheme:dark;box-sizing:border-box}
+.corteTotal{text-align:center;background:var(--campo);border:1px solid var(--linea);border-top:0;border-radius:0 0 18px 18px;padding:16px 8px}.corteTotal span{display:block;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;opacity:.85}.corteTotal b{display:block;font-size:2.1rem;color:#4ade80;margin:4px 0}
+#corteNota{font-size:.82rem;margin:8px 2px}#corteNota:empty{display:none}
+#corteCajas{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin:12px 0}
+#corteCajas div{background:var(--panel);border:1px solid var(--linea);border-radius:14px;padding:10px 4px;text-align:center}#corteCajas i{font-style:normal;font-size:1.4rem;display:block}#corteCajas b{display:block;font-size:1.25rem;margin:2px 0}#corteCajas span{font-size:.78rem;line-height:1.2;display:block}
+#secjCorte>button{width:100%;margin:6px 0}#corteVolver{background:var(--campo);border:1px solid var(--linea)}
+</style></head><body>
 <div id="mapa"></div>
 <div id="login" class="caja"><h1>STX CHOFER</h1>
 <input id="email" type="email" placeholder="Correo"><input id="clave" type="password" placeholder="Contraseña (mínimo 6)">
@@ -146,10 +162,9 @@ body.full #controles #full{border:2px solid var(--oro);color:var(--oro);opacity:
 <input id="nombre" placeholder="Nombre"><input id="telefono" type="tel" placeholder="Teléfono"><input id="placas" placeholder="Placas"><input id="taxi" placeholder="Número de taxi">
 <button id="registrar">Registrarme</button><p id="aviso" role="status"></p><button id="salir0" hidden>Salir</button></div>
 <div id="top" class="caja" hidden>
-<div id="cab"><img src="icon.png" alt=""><b>STX CHOFER</b><small>v52</small><button id="btnMisViajes" aria-label="Mis viajes">🚕</button><button id="btnAjustes" aria-label="Ajustes">⚙️</button><button id="avatar" aria-label="Mi cuenta">👤</button>
+<div id="cab"><img src="icon.png" alt=""><b>STX CHOFER</b><small>v55</small><button id="btnMisViajes" aria-label="Mis viajes">🚕</button><button id="btnAjustes" aria-label="Ajustes">⚙️</button><button id="avatar" aria-label="Mi cuenta">👤</button>
 <div id="drop" hidden><button id="verMenu">Ver perfil</button><button id="salir">Cerrar sesión</button></div></div>
-<label><input type="checkbox" id="visible"> Visible a compañeros</label>
-<label><input type="checkbox" id="libre" checked> Disponible</label>
+<label style="grid-column:1/-1"><input type="checkbox" id="libre" checked> Disponible</label>
 <label id="lblTodos" hidden><input type="checkbox" id="verTodos"> 📍 Ver todos</label>
 <button id="verAdmin" hidden>ADMINISTRACION</button><button id="verAvisos" hidden>Avisos</button>
 <input id="destino" placeholder="Destino" style="flex:1;min-width:120px"><button id="ruta">Ir</button></div>
@@ -188,7 +203,12 @@ body.full #controles #full{border:2px solid var(--oro);color:var(--oro);opacity:
 <label class="aj">Modo noche<select id="noche"><option value="auto">Automático (7 pm a 7 am)</option><option value="si">Siempre</option><option value="no">Apagado</option></select></label>
 <button id="centrar">Centrar mapa en mí</button>
 </div>
-<div id="secjCorte" class="secAjustes" hidden><h2>✂️ Corte</h2><button id="agregarCorte">➕ Agregar corte</button><div id="misCortes"></div></div>
+<div id="secjCorte" class="secAjustes" hidden><div class="corteCab"><div class="ic">💵</div><h2>Corte del Día</h2><p>Resumen de tu jornada laboral</p><input id="corteFecha" type="date" aria-label="Día del corte"></div>
+<div class="corteTotal"><span>Ingreso total bruto</span><b id="corteMonto">$0.00</b><span>MXN</span></div><p id="corteNota" role="status"></p>
+<div id="corteCajas"></div>
+<button id="corteDetalle">📋 Ver detalle de viajes</button><div id="corteLista" hidden></div>
+<button id="corteVolver">🗺️ Volver al mapa</button>
+<details><summary>✂️ Cortes guardados</summary><button id="agregarCorte">➕ Agregar corte</button><div id="misCortes"></div></details></div>
 <div id="secjActualizacion" class="secAjustes" hidden><h2>🔄 Actualización</h2><div id="miActualizacion"></div><button id="verificarActualizacion">Buscar actualización</button></div>
 <div id="secjAdmin" class="secAjustes" hidden><h2>🛠️ Administración</h2><button id="abrirAdmin">Panel de administración</button></div>
 </div>
@@ -245,7 +265,7 @@ let capa;function ponerCapa(){if(capa)capa.remove();capa=L.tileLayer('https://ti
 let yo,pos,gente={},ubic={},base={},marcas={},subs=[],timer,gps,linea,admin=false,dueno=false,entro=false;
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fallo=e=>{$('aviso').textContent=$('estado').textContent='Error: '+e.message};
-const enLinea=g=>g.visto&&Date.now()-g.visto.toMillis()<210000;
+const enLinea=g=>g.visto&&Date.now()-g.visto.toMillis()<660000;// la señal va cada 5 minutos
 
 const malaClave=e=>/invalid-credential|wrong-password/.test(e.code)?$('aviso').textContent='Correo o contraseña incorrectos. Si no la recuerdas, toca "Olvidé mi contraseña".':fallo(e);
 $('olvide').onclick=()=>{const c=$('email').value.trim();if(!c)return $('aviso').textContent='Escribe tu correo y vuelve a tocar el botón.';
@@ -263,12 +283,12 @@ $('registrar').onclick=async()=>{const c=$('email').value.trim(),p=$('clave').va
 $('salir').onclick=$('salir0').onclick=async()=>{if(window.NaviApp)NaviApp.salir();if(yo&&entro){await db.doc('ubicaciones/'+yo).delete().catch(()=>{});await db.doc('rastreo/'+yo).delete().catch(()=>{});await db.doc('publico/'+yo).update({visto:null}).catch(()=>{})}await auth.signOut();location.reload()};
 
 // Puente con la app Android (no existe en el navegador)
-function nativo(){const N=window.NaviApp;if(N&&entro&&auth.currentUser)N.sesion(yo,auth.currentUser.refreshToken,CONFIG.projectId,CONFIG.apiKey,String(miDoc.nombre),String(miDoc.taxi),$('libre').checked,$('visible').checked)}
+function nativo(){const N=window.NaviApp;if(N&&entro&&auth.currentUser)N.sesion(yo,auth.currentUser.refreshToken,CONFIG.projectId,CONFIG.apiKey,String(miDoc.nombre),String(miDoc.taxi),$('libre').checked,false)}
 
 let finCastigo;
 auth.onAuthStateChanged(async u=>{
  if(!u){if(window.NaviApp)NaviApp.salir();return}yo=u.uid;$('salir0').hidden=false;
- dueno=(await db.doc('admins/'+yo).get()).exists;
+ try{dueno=(await db.doc('admins/'+yo).get()).exists}catch(x){$('aviso').textContent='No se pudo conectar. Reintentando en unos segundos...';setTimeout(()=>location.reload(),8000+Math.random()*7000);return}
  const esSup=!dueno&&await db.doc('supervisores/'+u.email.toLowerCase()).get().then(x=>x.exists).catch(()=>false);
  db.doc('users/'+yo).onSnapshot(async s=>{const d=s.data();
   const hasta=d&&d.suspendidoHasta&&d.suspendidoHasta.toDate(),parado=!dueno&&hasta>new Date();
@@ -287,13 +307,13 @@ async function iniciar(d){
  db.collection('logins_choferes').add({uid:yo,nombre:String(d.nombre),taxi:String(d.taxi),t:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{});
  const yoPub=db.doc('publico/'+yo);
  miFoto=localStorage['foto_'+yo]||(await yoPub.get().then(x=>x.data()&&x.data().foto).catch(()=>''))||'';
- const latir=()=>(nativo(),yoPub.set({foto:miFoto,nombre:d.nombre,taxi:d.taxi,libre:$('libre').checked,visto:ahora()}).catch(fallo));
- $('visible').checked=localStorage.visible==='1';
- await latir();let tic=0;timer=setInterval(()=>{if(++tic%2===0)latir();publicar();pintar()},60000);$('libre').onchange=latir;
- subs.push(db.collection('publico').onSnapshot(s=>{gente={};s.forEach(x=>gente[x.id]=x.data({serverTimestamps:'estimate'}));pintar()},fallo));
- subs.push(db.collection('ubicaciones').onSnapshot(s=>{ubic={};s.forEach(x=>ubic[x.id]=x.data());pintar()},fallo));
- if(dueno)subs.push(db.collection('rastreo').onSnapshot(s=>{base={};s.forEach(x=>base[x.id]=x.data());pintar()},fallo));
- $('visible').onchange=()=>{localStorage.visible=$('visible').checked?'1':'0';publicar(true);nativo()};
+ let fotoEnviada=null;// la foto viaja solo al entrar o al cambiarla, no en cada señal
+ const latir=()=>{nativo();const f=miFoto,nueva=f!==fotoEnviada;fotoEnviada=f;
+  return yoPub.set({...(nueva?{foto:f}:{}),nombre:d.nombre,taxi:d.taxi,libre:$('libre').checked,visto:ahora()},{merge:true}).catch(x=>{if(nueva)fotoEnviada=null;fallo(x)})};
+ db.doc('ubicaciones/'+yo).delete().catch(()=>{});// limpia lo que dejó la versión anterior
+ await latir();let tic=0;timer=setInterval(()=>{if(++tic%5===0)latir();publicar();pintar()},60000);$('libre').onchange=latir;
+ // Solo el administrador recibe a los choferes, y solo mientras los está viendo: cada cambio recibido cuenta como lectura
+ if(admin)setInterval(escuchar,1000);
  gps=navigator.geolocation.watchPosition(p=>{const primera=!pos,antes=pos;pos={lat:p.coords.latitude,lng:p.coords.longitude};velocidad=p.coords.speed||0;
   const h=p.coords.heading;
   if(h!=null&&!isNaN(h)&&p.coords.speed>1)rumbo=h;else if(antes&&mapa.distance(antes,pos)>8)rumbo=calcRumbo(antes,pos);
@@ -317,16 +337,20 @@ async function iniciar(d){
 let apagaVer,ultimo=0,miDoc,refrescar,miFoto='',forzado=false;
 const lugar=i=>ubic[i]||(dueno&&forzado?base[i]:undefined);// ocultos: solo con "Ver todos"
 // Solo se envía si cambió el modo, o si el taxi avanzó más de 30 m (máximo cada 30 s).
-// rastreo se usa solo con el chofer oculto o con un servicio aceptado (lo lee el pasajero).
+// Solo se comparte con un servicio aceptado (la lee el pasajero) o mientras el administrador usa "Ver todos".
 let enviado=null,modo='',enServicio=false;
-function publicar(cambio){const v=$('visible').checked,conBase=enServicio||!v&&forzado,m=v+'|'+enServicio+'|'+forzado,r=db.doc('ubicaciones/'+yo),t=db.doc('rastreo/'+yo);
- if(m!==modo)cambio=true;
- if(cambio&&!v)r.delete().catch(fallo);
- if(cambio&&!conBase)t.delete().catch(fallo);
- if(!pos||!cambio&&(Date.now()-ultimo<30000||enviado&&mapa.distance(enviado,pos)<30))return;
- modo=m;ultimo=Date.now();enviado=pos;const error=x=>{enviado=null;fallo(x)};
- if(v)r.set(pos).catch(error);if(conBase)t.set(pos).catch(error)}
+function publicar(cambio){const conBase=enServicio||forzado,m=String(conBase),t=db.doc('rastreo/'+yo);
+ if(m!==modo&&!conBase){modo=m;enviado=null;t.delete().catch(fallo)}
+ if(!conBase||!pos)return;if(m!==modo)cambio=true;
+ if(!cambio&&(Date.now()-ultimo<30000||enviado&&mapa.distance(enviado,pos)<30))return;
+ modo=m;ultimo=Date.now();enviado=pos;t.set(pos).catch(x=>{enviado=null;fallo(x)})}
 
+let oyeGente=null,oyeMapa=null,alVerGente=()=>{};
+function escuchar(){const a=!document.hidden,mapaOn=a&&dueno&&forzado,genteOn=mapaOn||a&&!$('admin').hidden,leer=s=>{const o={};s.forEach(x=>o[x.id]=x.data({serverTimestamps:'estimate'}));return o};
+ if(genteOn&&!oyeGente)oyeGente=db.collection('publico').onSnapshot(s=>{gente=leer(s);pintar();alVerGente()},fallo);
+ else if(!genteOn&&oyeGente){oyeGente();oyeGente=null}
+ if(mapaOn&&!oyeMapa){const q=[db.collection('rastreo').onSnapshot(s=>{base=leer(s);pintar()},fallo),db.collection('ubicaciones').onSnapshot(s=>{ubic=leer(s);pintar()},fallo)];oyeMapa=()=>q.forEach(f=>f())}
+ else if(!mapaOn&&oyeMapa){oyeMapa();oyeMapa=null;base={};ubic={};pintar()}}
 // Solo superadministrador: "Ver todos" muestra también a quienes están ocultos
 async function ponerVerTodos(v){await db.doc('ajustes/verTodos').set({verTodos:v})}
 function pintar(){
@@ -409,7 +433,7 @@ function ajustesChofer(){
  $('centrar').onclick=()=>{if(pos){mapa.setView(pos,15);$('ajustes').hidden=true}};
  $('navJAdmin').hidden=!admin;
  $('abrirAdmin').onclick=()=>{$('ajustes').hidden=true;$('admin').hidden=false};
- misCortes();
+ misCortes();corteDia();
  $('btnMisViajes').onclick=()=>$('misviajes').hidden=false;
  $('cerrarMisViajes').onclick=()=>$('misviajes').hidden=true;
  misViajes();
@@ -435,7 +459,42 @@ async function misViajes(){
   }catch(x){caja.innerHTML='<p>No se pudo cargar: '+esc(x.message)+'</p>'}}
  $('misViajesPeriodo').onchange=cargar;cargar()}
 
-// Corte: el chofer marca un corte de turno/caja; queda registrado con fecha y hora
+// Corte del día: el teléfono guarda la tarifa y la duración de cada viaje (y lo rechazado), ligadas al historial
+const corteDatos=()=>{let d={};try{d=JSON.parse(localStorage['corte_'+yo])||{}}catch(x){}return{viajes:d.viajes||{},eventos:d.eventos||[],inicio:d.inicio||{}}};
+function corteAnotar(f){const d=corteDatos(),viejo=Date.now()-120*86400000;f(d);
+ for(const k in d.viajes)if(d.viajes[k].t<viejo)delete d.viajes[k];for(const k in d.inicio)if(d.inicio[k]<viejo)delete d.inicio[k];
+ d.eventos=d.eventos.filter(e=>e.t>viejo);try{localStorage['corte_'+yo]=JSON.stringify(d)}catch(x){fallo(x)}}
+function corteDia(){
+ const dia=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+ const pesos=n=>'$'+n.toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const reloj=s=>[s/3600,s/60%60,s%60].map(n=>String(Math.floor(n)).padStart(2,'0')).join(':');
+ let turno=0;
+ async function cargar(){const mio=++turno,f=$('corteFecha').value||($('corteFecha').value=dia(Date.now()));
+  const ini=new Date(f+'T00:00:00'),fin=new Date(ini);fin.setDate(fin.getDate()+1);
+  $('corteNota').textContent='Cargando...';$('corteMonto').textContent='—';$('corteCajas').innerHTML=$('corteLista').innerHTML='';
+  try{const T=firebase.firestore.Timestamp,base=db.collection('historial').where('uid','==',yo);let r,tope=false;
+   try{r=await base.where('t','>=',T.fromDate(ini)).where('t','<',T.fromDate(fin)).get()}
+   catch(x){if(x.code!=='failed-precondition')throw x;r=await base.limit(3000).get();tope=r.size===3000}// sin índice en Firebase se filtra aquí
+   if(mio!==turno)return;
+   const datos=corteDatos(),dentro=t=>t>=+ini&&t<+fin;
+   const viajes=r.docs.map(x=>{const d=x.data({serverTimestamps:'estimate'}),l=datos.viajes[x.id]||{};return{estado:d.estado,cliente:d.cliente,motivo:d.motivo,t:d.t?d.t.toMillis():0,m:Number(d.tarifa??l.m)||0,s:Number(d.segundos??l.s)||0}}).filter(v=>dentro(v.t));
+   const ev=datos.eventos.filter(e=>dentro(e.t)),rech=ev.filter(e=>e.k==='rechazado').length,pas=ev.filter(e=>e.k==='pasajero');
+   const ok=viajes.filter(v=>v.estado==='terminada'),can=viajes.filter(v=>v.estado==='cancelada'),sin=ok.filter(v=>!v.m).length;
+   $('corteMonto').textContent=pesos(ok.reduce((a,v)=>a+v.m,0));
+   $('corteNota').textContent=[sin?'⚠️ '+sin+(sin===1?' viaje terminado no tiene':' viajes terminados no tienen')+' tarifa guardada y no se '+(sin===1?'suma.':'suman.'):'',tope?'⚠️ Hay demasiados viajes guardados; este corte puede estar incompleto.':''].join(' ').trim();
+   for(const[i,n,t]of[['🛣️',viajes.length+pas.length,'Viajes en total'],['🚫',rech,'Rechazados'],['✅',ok.length,'Finalizados'],['❌',can.length,'Cancelados'],['🙋',pas.length,'Canceló el pasajero'],['🕒',reloj(ok.reduce((a,v)=>a+v.s,0)),'Tiempo de viaje']]){
+    const e=document.createElement('div');e.innerHTML='<i>'+i+'</i><b>'+n+'</b><span>'+t+'</span>';$('corteCajas').append(e)}
+   const lista=[...viajes,...pas.map(e=>({estado:'pasajero',cliente:e.c,t:e.t}))].sort((a,b)=>b.t-a.t);
+   if(!lista.length)$('corteLista').innerHTML='<p>Ningún viaje en este día.</p>';
+   for(const v of lista){const e=document.createElement('div');e.className='fila';
+    e.innerHTML='<b>'+(v.estado==='terminada'?'✅ Finalizado · '+(v.m?pesos(v.m):'sin tarifa'):v.estado==='cancelada'?'❌ Cancelado':'🙋 Canceló el pasajero')+'</b><br>'+esc(new Date(v.t).toLocaleTimeString('es-MX',{timeStyle:'short'}))+(v.cliente?' · '+esc(v.cliente):'')+(v.s&&v.estado==='terminada'?'<br>Duración: '+reloj(v.s):'')+(v.motivo?'<br>Motivo: '+esc(v.motivo):'');$('corteLista').append(e)}
+  }catch(x){if(mio===turno)$('corteNota').textContent='No se pudo cargar: '+x.message}}
+ document.querySelector('#navAjustes [data-secj=Corte]').addEventListener('click',()=>{$('corteFecha').max=$('corteFecha').value=dia(Date.now());cargar()});
+ $('corteFecha').onchange=cargar;
+ $('corteDetalle').onclick=()=>{const v=$('corteLista').hidden=!$('corteLista').hidden;$('corteDetalle').textContent=v?'📋 Ver detalle de viajes':'📋 Ocultar detalle'};
+ $('corteVolver').onclick=()=>$('ajustes').hidden=true}
+
+// Cortes guardados: el chofer marca un corte de turno/caja; queda registrado con fecha y hora
 function misCortes(){
  const caja=$('misCortes');
  async function cargar(){caja.innerHTML='Cargando...';
@@ -629,10 +688,15 @@ function servicios(latir){
  let abiertas={},mias={};const vistas=new Set(),ocultas=new Set(),apuntado={};let firma='',ultimoConteo=-1;
  const ref=i=>db.doc('solicitudes/'+i),edad=d=>d.t?Date.now()-d.t.toMillis():0;
  const leer=(s,donde)=>s.forEach(x=>donde[x.id]=x.data({serverTimestamps:'estimate'}));
- subs.push(db.collection('solicitudes').where('estado','==','buscando').onSnapshot(s=>{abiertas={};leer(s,abiertas);revisar()},fallo));
+ // Llegan al instante; solo se escuchan con "Disponible" y sin servicio, porque cada solicitud cuenta como lectura
+ let oyeAbiertas=null;
+ function oirAbiertas(){const si=$('libre').checked&&!enServicio;
+  if(si&&!oyeAbiertas)oyeAbiertas=db.collection('solicitudes').where('estado','==','buscando').onSnapshot(s=>{abiertas={};leer(s,abiertas);revisar()},x=>{fallo(x);setTimeout(()=>oyeAbiertas=null,15000)});
+  else if(!si&&oyeAbiertas){oyeAbiertas();oyeAbiertas=null;abiertas={}}}
  const propios=new Set();// servicios que cerró el propio operador
  subs.push(db.collection('solicitudes').where('taxi','==',yo).onSnapshot(s=>{const antes=mias;mias={};leer(s,mias);
-  for(const i in mias){const a=antes[i],n=mias[i];if(a&&a.estado==='aceptada'&&n.estado==='cancelada'&&!propios.has(i+n.viaje))anulado(n.nombre);
+  for(const i in mias){const a=antes[i],n=mias[i];if(a&&a.estado==='aceptada'&&n.estado==='cancelada'&&!propios.has(i+n.viaje)){anulado(n.nombre);corteAnotar(x=>{x.eventos.push({k:'pasajero',t:Date.now(),c:String(n.nombre||'')});delete x.inicio[i+n.viaje]})}
+   if(n.estado==='aceptada'&&!corteDatos().inicio[i+n.viaje])corteAnotar(x=>{x.inicio[i+n.viaje]=Date.now()});
    // El pasajero aceptó la tarifa que le mandamos: este servicio ya es nuestro
    if((!a||a.estado!=='aceptada')&&n.estado==='aceptada'){$('libre').checked=false;latir()}}
   revisar()},fallo));
@@ -641,17 +705,17 @@ function servicios(latir){
   document.getElementById('anulado')?.remove();document.body.append(c);sonar();setTimeout(sonar,900);window.NaviApp&&NaviApp.avisar('❌ Servicio cancelado','El pasajero canceló');
   $('elige').hidden=true;if(viaje)terminar();$('libre').checked=true;latir()}
  setInterval(revisar,2000);
- function revisar(){
+ function revisar(){oirAbiertas();
   const lista=[];
   for(const i in mias)if(mias[i].estado==='aceptada')lista.push([i,mias[i],true]);
   if(!lista.length&&$('libre').checked&&pos)for(const i in abiertas){const d=abiertas[i],clave=i+d.viaje,c=d.candidatos||{};
    if(edad(d)>600000)continue;
-   if(c[yo]===undefined){if(!apuntado[clave]){apuntado[clave]=true;
-     ref(i).update(new firebase.firestore.FieldPath('candidatos',yo),Math.round(mapa.distance(pos,d.origen))).catch(x=>{delete apuntado[clave];fallo(x)})}continue}
-   const espera=c[yo]<=BANDA1?ESPERA1:c[yo]<=BANDA2?ESPERA2:ESPERA3;
+   // La distancia se calcula aquí mismo; se guarda en la solicitud solo al mandar tarifa
+   const lejos=c[yo]??(apuntado[clave]??=Math.round(mapa.distance(pos,d.origen)));
+   const espera=lejos<=BANDA1?ESPERA1:lejos<=BANDA2?ESPERA2:ESPERA3;
    if(!vistas.has(clave)){if(edad(d)<espera)continue;vistas.add(clave);sonar();window.NaviApp&&NaviApp.avisar('🚕 Piden taxi',(d.nombre||'')+' · '+(d.origenTexto||'ver en el mapa'))}
    if(d.oferta&&d.oferta.taxi!==yo)continue;// ya mandó tarifa otro chofer
-   if(!ocultas.has(clave))lista.push([i,d,false,c[yo]])}
+   if(!ocultas.has(clave))lista.push([i,d,false,lejos])}
   dibujar(lista);
   const activo=lista.some(x=>x[2]);if(activo!==enServicio){enServicio=activo;publicar()}
   const conteo=Object.keys(abiertas).length;
@@ -659,7 +723,7 @@ function servicios(latir){
  function sonar(){if(localStorage.vibrar!=='0')navigator.vibrate&&navigator.vibrate([400,200,400]);tono('elegante');setTimeout(()=>tono('elegante'),500)}
  let chico=false,clientes=[],ultimaLista=[];
  function dibujar(lista){
-  const nueva=JSON.stringify(lista.map(([i,d,m])=>[i,d.viaje,m]));if(nueva===firma)return;firma=nueva;$('sols').innerHTML='';
+  const nueva=JSON.stringify(lista.map(([i,d,m])=>[i,d.viaje,m,!!d.oferta]));if(nueva===firma)return;firma=nueva;$('sols').innerHTML='';
   // Si llega algo nuevo, el panel se abre; el punto del cliente queda marcado en el mapa
   const claves=lista.map(([i,d,m])=>i+d.viaje+m);if(claves.some(k=>!ultimaLista.includes(k)))chico=false;
   clientes.forEach(m=>m.remove());clientes=[];
@@ -680,7 +744,7 @@ function servicios(latir){
      pedirMotivo(['El pasajero no estaba','No pude llegar','Se tardó demasiado','Problema con el vehículo'],m=>cerrar(i,'cancelada',m),
       detalle=>db.collection('incidencias').add({tipo:'chofer',uid:yo,nombre:String(miDoc.nombre),taxi:String(miDoc.taxi),texto:'Al cancelar un viaje: '+detalle,estado:'abierta',t:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{}))})}
    else if(d.oferta&&d.oferta.taxi===yo){e.innerHTML+=`<b>Tarifa enviada: $${esc(String(d.oferta.monto))}</b> · esperando respuesta del pasajero<br>`}
-   else{boton('👁️ Ver detalle',()=>verDetalle(i,d,d.viaje,dist));boton('Ocultar',()=>{ocultas.add(i+d.viaje);revisar()})}
+   else{boton('👁️ Ver detalle',()=>verDetalle(i,d,d.viaje,dist));boton('Ocultar',()=>{ocultas.add(i+d.viaje);corteAnotar(x=>x.eventos.push({k:'rechazado',t:Date.now()}));revisar()})}
    $('sols').append(e)}
   const poner=v=>{chico=v;titulo();$('sols').querySelectorAll('.sol').forEach(x=>x.hidden=v)};
   plegar.onclick=()=>poner(!chico);
@@ -703,7 +767,8 @@ function servicios(latir){
   salir.onclick=()=>caja.remove();caja.append(salir);
   document.getElementById('detalleSol')?.remove();document.body.append(caja)}
  async function ofertar(i,viaje,n){
-  try{
+  try{const a=abiertas[i],lejos=apuntado[i+viaje];
+   if(a&&!a.oferta&&(a.candidatos||{})[yo]===undefined&&lejos!==undefined)await ref(i).update(new firebase.firestore.FieldPath('candidatos',yo),lejos);
    await db.runTransaction(async t=>{const d=(await t.get(ref(i))).data();
     if(!d||d.estado!=='buscando'||d.viaje!==viaje)throw new Error('Ese servicio ya no está disponible.');
     if(d.oferta)throw new Error('Otro chofer ya le mandó su tarifa primero a este pasajero.');
@@ -713,7 +778,11 @@ function servicios(latir){
   // Las cancelaciones del operador quedan anotadas para el administrador, junto con el motivo
   if(estado==='cancelada')db.collection('cancelaciones').add({uid:yo,taxi:String(miDoc.taxi),nombre:String(miDoc.nombre),cliente:String(s&&s.nombre||''),motivo:motivo||'',t:firebase.firestore.FieldValue.serverTimestamp()}).catch(fallo);
   // Queda en el historial (para el panel de estadísticas del administrador)
-  db.collection('historial').add({uid:yo,estado,taxi:String(miDoc.taxi),cliente:String(s&&s.nombre||''),motivo:motivo||'',t:firebase.firestore.FieldValue.serverTimestamp()}).catch(fallo);
+  const fila={uid:yo,estado,taxi:String(miDoc.taxi),cliente:String(s&&s.nombre||''),motivo:motivo||'',t:firebase.firestore.FieldValue.serverTimestamp()},hoja=db.collection('historial').doc();
+  const clave=i+(s?s.viaje:''),desde=corteDatos().inicio[clave],tarifa=Number(s&&s.tarifa)||0,segundos=desde?Math.round((Date.now()-desde)/1000):0;
+  corteAnotar(x=>{x.viajes[hoja.id]={m:tarifa,s:segundos,t:Date.now()};delete x.inicio[clave]});
+  // Si las reglas de Firebase todavía no aceptan tarifa y duración, se guarda como antes y esos datos quedan en el teléfono
+  hoja.set({...fila,tarifa,segundos}).catch(x=>x.code==='permission-denied'?hoja.set(fila):Promise.reject(x)).catch(fallo);
   $('libre').checked=true;latir();if(viaje)terminar()}catch(x){fallo(x)}}
  // Ventanita para pedir el motivo antes de cancelar (chofer o pasajero)
  function pedirMotivo(opciones,onListo,reportar){
@@ -799,19 +868,24 @@ function verAdministrador(){
    const hoy=inicioDia(),docs=(await db.collection('logins_choferes').where('t','>=',hoy).get()).docs.length
     +(await db.collection('logins_clientes').where('t','>=',hoy).get()).docs.length;
    loginsHoy=docs}catch(x){loginsHoy=0}}
- async function resumen(){const periodo=$('periodoResumen').value,ahoraD=new Date();
+ // Antes se releía todo con cada solicitud, aunque el panel estuviera cerrado; ahora solo al verlo y cada 5 minutos
+ let memo=null,clientesN=null,clientesT=0;
+ async function datosResumen(periodo,consultar){if(!memo||memo.periodo!==periodo||Date.now()-memo.t>300000){const m=memo={periodo,t:Date.now(),p:consultar()};m.p.catch(()=>{if(memo===m)memo=null})}return memo.p}
+ async function contarClientes(){if(clientesN===null||Date.now()-clientesT>3600000){clientesT=Date.now();clientesN=(await db.collection('pasajeros').get()).size}return clientesN}
+ async function resumen(){if($('admin').hidden||document.hidden||vistaActual!=='Inicio')return;const periodo=$('periodoResumen').value,ahoraD=new Date();
   $('fechaResumen').textContent='📅 '+String(ahoraD.getDate()).padStart(2,'0')+'-'+String(ahoraD.getMonth()+1).padStart(2,'0')+'-'+ahoraD.getFullYear();
   try{
-   let docs;
+   const[docs,nClientes]=await datosResumen(periodo,async()=>{let docs;
    if(periodo==='todo')docs=(await db.collection('historial').limit(5000).get()).docs.map(x=>x.data());
    else{
     const desde=periodo==='mes'?new Date(ahoraD.getFullYear(),ahoraD.getMonth(),1):new Date(ahoraD.getFullYear(),ahoraD.getMonth(),ahoraD.getDate());
     const T2=firebase.firestore.Timestamp.fromDate(desde);
     docs=(await db.collection('historial').where('t','>=',T2).get()).docs.map(x=>x.data());
    }
+   const n=await contarClientes();await contarLoginsHoy();return[docs,n]});
+   if(periodo!==$('periodoResumen').value)return;
    const fin=docs.filter(x=>x.estado==='terminada').length,canc=docs.filter(x=>x.estado==='cancelada').length;
-   const c=await db.collection('pasajeros').get(),clientesTxt=caja(c.size,'Clientes registrados','beige','👥');
-   await contarLoginsHoy();
+   const clientesTxt=caja(nClientes,'Clientes registrados','beige','👥');
    const activos=usuarios.filter(x=>x.d.aprobado&&!castigado(x.d)&&!x.d.baja).length;
    const etiquetaViajes=periodo==='mes'?'Viajes este mes':periodo==='todo'?'Viajes totales (plataforma)':'Viajes hoy';
    $('cajasResumen').innerHTML=caja(docs.length,etiquetaViajes,'azul','🚕')
@@ -822,7 +896,7 @@ function verAdministrador(){
  $('periodoResumen').onchange=resumen;
  subs.push(db.collection('solicitudes').where('estado','==','buscando').onSnapshot(s=>{solPend=s.size;resumen()},()=>{}));
  subs.push(db.collection('solicitudes').where('estado','==','aceptada').onSnapshot(s=>{solCurso=s.size;resumen()},()=>{}));
- const dibujar=()=>{operadores();avisos();resumen()};
+ const dibujar=()=>{operadores();avisos();resumen()};alVerGente=operadores;
  function alerta(texto,alCerrar){const a=document.createElement('div'),b=document.createElement('button');a.id='anulado';a.setAttribute('role','alert');a.style.whiteSpace='pre-line';a.textContent=texto;
   b.textContent='Entendido';b.onclick=()=>{a.remove();alCerrar&&alCerrar()};a.append(b);document.getElementById('anulado')?.remove();document.body.append(a);
   try{navigator.vibrate&&navigator.vibrate([400,200,400]);tono('entrante')}catch(z){}
@@ -890,7 +964,8 @@ function verAdministrador(){
  function mostrarSeccion(nombre){vistaActual=nombre;
   document.querySelectorAll('.secAdmin').forEach(s=>s.hidden=s.id!=='sec'+nombre);
   document.querySelectorAll('.navA').forEach(b=>b.classList.toggle('activo',b.dataset.sec===nombre));
-  if(nombre==='Viajes')viajes();
+  if(nombre==='Inicio')resumen();
+  else if(nombre==='Viajes')viajes();
   else if(nombre==='Clientes')clientesTab();
   else if(nombre==='Incidencias')incidenciasTab();
   else if(nombre==='Cuenta')cuentaTab()}
